@@ -148,11 +148,9 @@ function parseCreateLinkResponse(data: unknown): CreateLinkResult {
   };
 }
 
-/**
- * TODO (Backend): No DELETE endpoint exists in /v3/api-docs yet.
- * Built against DELETE /url/{id} so optimistic deletion and confirmation UI
- * are ready as soon as the backend controller implements it.
- */
-export async function deleteLink(id: string): Promise<void> {
-  await apiClient.delete(`/url/${encodeURIComponent(id)}`);
+
+export async function deleteLink(code: string): Promise<void> {
+  await apiClient.delete(
+    `/delete-url/${encodeURIComponent(code)}`
+  );
 }

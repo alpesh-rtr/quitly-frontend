@@ -1,3 +1,4 @@
+
 import {
   AlertDialog,
   AlertDialogAction,
@@ -8,12 +9,13 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+
 import type { ShortLink } from "@/api/types";
 
 interface DeleteLinkDialogProps {
   link: ShortLink | null;
   onOpenChange: (open: boolean) => void;
-  onConfirm: (id: string) => void;
+  onConfirm: (code: string) => void;
   loading?: boolean;
 }
 
@@ -24,10 +26,16 @@ export function DeleteLinkDialog({
   loading = false,
 }: DeleteLinkDialogProps) {
   return (
-    <AlertDialog open={Boolean(link)} onOpenChange={onOpenChange}>
+    <AlertDialog
+      open={Boolean(link)}
+      onOpenChange={onOpenChange}
+    >
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Delete link</AlertDialogTitle>
+          <AlertDialogTitle>
+            Delete link
+          </AlertDialogTitle>
+
           <AlertDialogDescription>
             This removes{" "}
             <span className="font-mono font-medium text-[var(--text-primary)]">
@@ -38,11 +46,18 @@ export function DeleteLinkDialog({
         </AlertDialogHeader>
 
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={loading}>Cancel</AlertDialogCancel>
+          <AlertDialogCancel disabled={loading}>
+            Cancel
+          </AlertDialogCancel>
+
           <AlertDialogAction
             disabled={loading || !link}
-            onClick={() => {
-              if (link) onConfirm(link.id);
+            onClick={(event) => {
+              event.preventDefault();
+
+              if (link && !loading) {
+                onConfirm(link.code);
+              }
             }}
           >
             {loading ? "Deleting..." : "Delete link"}
