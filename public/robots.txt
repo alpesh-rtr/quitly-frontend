@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://quitly.site/sitemap.xml
+Sitemap: https://www.quitly.site/sitemap.xml
