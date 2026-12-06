@@ -1,0 +1,53 @@
+
+{
+  "rewrites": [
+    {
+      "source": "/login",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/signup",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/email-sent",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/dashboard",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/sign-up",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/sign-in",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/check-email",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/forgot-password",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/reset-password",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/oauth2/redirect",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/oauth2/callback",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/:code",
+      "destination": "https://quitly-zlv6.onrender.com/:code"
+    }
+  ]
+}
