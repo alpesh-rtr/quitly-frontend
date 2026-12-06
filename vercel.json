@@ -55,7 +55,7 @@
     },
     {
       "source": "/:code",
-      "destination": "https://quitly-zlv6.onrender.com/:code"
+      "destination": "https://api.quitly.site/:code"
     }
   ]
 }
