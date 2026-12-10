@@ -38,9 +38,7 @@ export function ProfilePage() {
         <Card>
           <CardHeader>
             <CardTitle>Account</CardTitle>
-            <CardDescription>
-              Details loaded from your Quitly profile.
-            </CardDescription>
+            
           </CardHeader>
 
           <CardContent className="space-y-4">
