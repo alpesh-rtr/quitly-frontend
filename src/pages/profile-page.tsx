@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/features/auth/use-auth";
-import { ChangePasswordForm } from "@/features/profile/change-password-form";
 import { useUserProfileQuery } from "@/features/profile/use-user";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 
@@ -114,19 +113,7 @@ export function ProfilePage() {
           </CardContent>
         </Card>
 
-        {/* Password management (omitted for Google OAuth accounts) */}
-        {account?.provider?.toLowerCase() === "google" ? (
-          <Card>
-            <CardHeader>
-              <CardTitle>Authentication</CardTitle>
-              <CardDescription>
-                You sign in with Google. No Quitly password is required for your account.
-              </CardDescription>
-            </CardHeader>
-          </Card>
-        ) : (
-          <ChangePasswordForm />
-        )}
+        
 
         {/* Session / Sign out */}
         <Card>
