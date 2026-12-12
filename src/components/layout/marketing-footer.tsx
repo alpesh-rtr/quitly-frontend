@@ -1,55 +1,83 @@
 import { Link } from "react-router-dom";
 import { Logo } from "./logo";
+import { SHORT_DOMAIN_HOST } from "@/lib/env";
 
 export function MarketingFooter() {
   return (
     <footer className="border-t border-[var(--border)] bg-[var(--surface)]">
       <div className="mx-auto max-w-[1120px] px-4 py-12 sm:px-6 sm:py-16">
-        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr]">
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
           <div>
-            <Logo to="/" />
-            <p className="mt-4 max-w-xs text-[14px] leading-relaxed text-[var(--text-secondary)]">
-              Short links without the clutter. Create, customize, and manage every link in one calm workspace.
+            <Logo to="/" imgClassName="h-6" />
+            <p className="mt-3 max-w-xs text-[13px] leading-relaxed text-[var(--text-secondary)]">
+              Short links, custom aliases, and predictable link management on{" "}
+              <span className="font-mono text-[var(--text-primary)]">{SHORT_DOMAIN_HOST}</span>.
             </p>
           </div>
 
           <div>
-            <h3 className="text-[12px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-              Product
-            </h3>
-            <ul className="mt-4 space-y-3 text-[14px]">
+            <h3 className="text-[12px] font-semibold text-[var(--text-primary)]">Product</h3>
+            <ul className="mt-3 space-y-2.5 text-[13px]">
               <li>
-                <a
-                  href="/#features"
+                <Link
+                  to="/"
+                  className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+                >
+                  Home
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/features"
                   className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
                 >
                   Features
-                </a>
+                </Link>
               </li>
               <li>
-                <a
-                  href="/#how-it-works"
+                <Link
+                  to="/faqs"
                   className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
                 >
-                  How it works
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/#faq"
-                  className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
-                >
-                  FAQ
-                </a>
+                  FAQs
+                </Link>
               </li>
             </ul>
           </div>
 
           <div>
-            <h3 className="text-[12px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-              Account
-            </h3>
-            <ul className="mt-4 space-y-3 text-[14px]">
+            <h3 className="text-[12px] font-semibold text-[var(--text-primary)]">Workspace</h3>
+            <ul className="mt-3 space-y-2.5 text-[13px]">
+              <li>
+                <Link
+                  to="/app/dashboard"
+                  className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+                >
+                  Dashboard
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/app/links"
+                  className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+                >
+                  All links
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/app/profile"
+                  className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+                >
+                  Account
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="text-[12px] font-semibold text-[var(--text-primary)]">Access</h3>
+            <ul className="mt-3 space-y-2.5 text-[13px]">
               <li>
                 <Link
                   to="/sign-in"
@@ -63,7 +91,7 @@ export function MarketingFooter() {
                   to="/sign-up"
                   className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
                 >
-                  Get started
+                  Create account
                 </Link>
               </li>
               <li>
@@ -78,9 +106,9 @@ export function MarketingFooter() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-[var(--border)] pt-6 text-[12px] text-[var(--text-secondary)] sm:flex-row sm:items-center">
+        <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-[var(--border)] pt-6 text-[12px] text-[var(--text-muted)] sm:flex-row sm:items-center">
           <p>© {new Date().getFullYear()} Quitly. All rights reserved.</p>
-          <p>Built for clear, reliable link sharing.</p>
+          <p className="font-mono">GET /&#123;code&#125; → 302</p>
         </div>
       </div>
     </footer>

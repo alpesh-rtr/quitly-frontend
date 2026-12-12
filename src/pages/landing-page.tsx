@@ -3,14 +3,23 @@ import { Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { ArrowRight, ArrowUpRight, Link2, ShieldCheck, Sparkles, Zap } from "lucide-react";
+import { IconExternalLink } from "@tabler/icons-react";
 import { createPublicShortLink } from "@/api/links";
 import { normalizeApiError } from "@/api/errors";
 import { MarketingNavbar } from "@/components/layout/marketing-navbar";
 import { MarketingFooter } from "@/components/layout/marketing-footer";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { CopyButton } from "@/components/ui/copy-button";
 import { Input } from "@/components/ui/input";
+import { useAuth } from "@/features/auth/use-auth";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 import { SHORT_DOMAIN_HOST } from "@/lib/env";
 import { normalizeUrlInput } from "@/lib/utils";
@@ -35,83 +44,81 @@ const publicShortenSchema = z.object({
 
 type PublicShortenValues = z.infer<typeof publicShortenSchema>;
 
-const STEPS = [
+const PREVIEW_LINKS = [
+  {
+    short: `${SHORT_DOMAIN_HOST}/launch`,
+    destination: "notion.so/product/q4-release-notes",
+    clicks: "1,428",
+    custom: true,
+  },
+  {
+    short: `${SHORT_DOMAIN_HOST}/docs`,
+    destination: "docs.company.com/api/authentication",
+    clicks: "892",
+    custom: true,
+  },
+  {
+    short: `${SHORT_DOMAIN_HOST}/x9k4p`,
+    destination: "figma.com/file/design-system-v3",
+    clicks: "214",
+    custom: false,
+  },
+];
+
+const WORKFLOW_STEPS = [
   {
     step: "01",
     title: "Paste your destination",
     description:
-      "Drop any long URL into Quitly. We validate the destination so broken links never go live.",
+      "Submit any long http or https URL directly from the home page or workspace. Quitly validates the destination before generating a code.",
+    spec: "POST /url/shorten",
   },
   {
     step: "02",
-    title: "Generate a clean link",
+    title: "Generate or claim an alias",
     description:
-      "Get an instant short URL right here, or sign in to claim a custom alias on your domain.",
+      "Receive a compact random code immediately, or sign in to assign a readable custom path like /launch or /docs.",
+    spec: `${SHORT_DOMAIN_HOST}/launch`,
   },
   {
     step: "03",
-    title: "Share and manage",
+    title: "Route and manage links",
     description:
-      "Copy in one click, search every link you have created, and keep your workspace organized.",
+      "Every short link resolves via direct HTTP redirect with no interstitial page. Search, filter, inspect, and remove saved links anytime.",
+    spec: "GET /{code} -> 302",
   },
 ];
 
-const FEATURES = [
+const CORE_FAQS = [
   {
-    icon: Sparkles,
-    title: "Custom aliases",
-    description:
-      "Sign in to replace opaque strings with memorable paths like /launch or /docs.",
-    sample: `${SHORT_DOMAIN_HOST}/launch`,
-  },
-  {
-    icon: Zap,
-    title: "Instant redirects",
-    description:
-      "Every short link resolves directly through the backend redirect service without interstitial pages.",
-    sample: "GET /{code} -> 302",
-  },
-  {
-    icon: Link2,
-    title: "Link management",
-    description:
-      "Search destinations, sort by date or short code, copy with one click, and audit your saved links.",
-    sample: "Search · Sort · Copy",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Secure accounts",
-    description:
-      "Email verification, Google sign-in, password reset flows, and HttpOnly refresh cookie sessions.",
-    sample: "Verified sessions",
-  },
-];
-
-const FAQS = [
-  {
+    id: "account-required",
     question: "Do I need an account to shorten a link?",
     answer:
-      "No. Anyone can shorten standard URLs directly from the home page. A free account is only needed for custom aliases and managing saved links in the dashboard.",
+      "No. You can shorten standard URLs right from the home page. A free account unlocks custom aliases, saved link history, search, and click counts.",
   },
   {
-    question: "How do short links redirect?",
+    id: "redirect-behavior",
+    question: "How do Quitly short links redirect?",
     answer:
-      "When someone opens a Quitly link, the backend resolves the short code and redirects directly to your destination URL.",
+      "When someone opens a Quitly link, the backend resolves the code and issues a direct redirect to your destination URL with no interstitial screen.",
   },
   {
-    question: "Can I use my own domain?",
+    id: "custom-domain",
+    question: "Can Quitly run on my own short domain?",
     answer:
-      "The frontend reads the configured VITE_SHORT_DOMAIN environment variable so your short links match whichever domain your backend serves.",
+      "Yes. The frontend reads VITE_SHORT_DOMAIN so every generated link and preview matches whichever short domain your backend serves.",
   },
   {
-    question: "How is my session protected?",
+    id: "session-security",
+    question: "How are workspace sessions protected?",
     answer:
-      "Quitly uses verified accounts, short-lived in-memory access tokens, and HttpOnly refresh cookies rather than storing credentials in local storage.",
+      "Quitly supports verified email accounts and Google sign-in, keeping access tokens in memory and refreshing sessions through HttpOnly cookies.",
   },
 ];
 
 export function LandingPage() {
-  useDocumentTitle("Quitly — Short links without the noise");
+  useDocumentTitle("Quitly — Short links & workspace management");
+  const { isAuthenticated } = useAuth();
   const [shortUrl, setShortUrl] = useState<string | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -152,247 +159,400 @@ export function LandingPage() {
 
       <main>
         {/* Hero */}
-        <section className="mx-auto max-w-[1120px] px-4 pb-20 pt-16 sm:px-6 sm:pb-28 sm:pt-24">
-          <div className="max-w-[760px]">
-            <p className="text-[12px] font-medium uppercase tracking-wider text-[var(--accent)]">
-              URL Shortener
-            </p>
+        <section className="mx-auto max-w-[1120px] px-4 pb-16 pt-12 sm:px-6 sm:pb-24 sm:pt-20">
+          <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10">
+            <div>
+              <Badge variant="outline" className="px-2.5 py-1 text-[12px] text-[var(--text-secondary)]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
+                Short links and custom aliases
+              </Badge>
 
-            <h1 className="mt-4 text-[48px] font-semibold leading-[1.1] tracking-[-0.02em] text-[var(--text-primary)] sm:text-[64px]">
-              Short links,{" "}
-              <em className="font-serif font-normal italic text-[var(--accent)]">
-                quietly
-              </em>{" "}
-              reliable.
-            </h1>
+              <h1 className="mt-5 text-[40px] font-semibold leading-[1.06] tracking-[-0.03em] text-[var(--text-primary)] sm:text-[54px]">
+                Short links built for teams that ship.
+              </h1>
 
-            <p className="mt-5 max-w-[560px] text-[16px] leading-[1.5] text-[var(--text-secondary)]">
-              Turn unwieldy URLs into clean, memorable links in seconds, with custom aliases and link management when you sign in.
-            </p>
+              <p className="mt-4 max-w-[520px] text-[16px] leading-[1.6] text-[var(--text-secondary)]">
+                Turn long URLs into clean short links in seconds. Sign in when you need custom
+                aliases, click counts, and a searchable link workspace.
+              </p>
 
-            <form
-              onSubmit={handleSubmit(onSubmit)}
-              className="mt-8 max-w-[580px]"
-              noValidate
-            >
-              <div className="flex flex-col gap-3 sm:flex-row">
-                <div className="min-w-0 flex-1">
-                  <label htmlFor="hero-url-input" className="sr-only">
-                    Paste a long URL
-                  </label>
-                  <Input
-                    id="hero-url-input"
-                    type="url"
-                    inputMode="url"
-                    autoComplete="off"
-                    spellCheck={false}
-                    placeholder="Paste a long URL (https://example.com/your-link)"
-                    error={Boolean(errors.url)}
-                    className="h-11 bg-[var(--surface)]"
-                    {...register("url")}
-                  />
-                </div>
+              {/* Shorten box */}
+              <Card className="mt-8 p-3 sm:p-4">
+                <form onSubmit={handleSubmit(onSubmit)} noValidate>
+                  <div className="flex flex-col gap-2.5 sm:flex-row">
+                    <div className="min-w-0 flex-1">
+                      <label htmlFor="hero-url-input" className="sr-only">
+                        Paste a long URL
+                      </label>
+                      <Input
+                        id="hero-url-input"
+                        type="url"
+                        inputMode="url"
+                        autoComplete="off"
+                        spellCheck={false}
+                        placeholder="https://example.com/your-long-url"
+                        error={Boolean(errors.url)}
+                        className="h-10"
+                        {...register("url")}
+                      />
+                    </div>
 
-                <Button type="submit" size="lg" loading={isSubmitting} className="shrink-0">
-                  <span>{isSubmitting ? "Shortening..." : "Shorten URL"}</span>
-                  {!isSubmitting && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
-                </Button>
-              </div>
+                    <Button
+                      type="submit"
+                      size="lg"
+                      loading={isSubmitting}
+                      className="shrink-0"
+                    >
+                      {isSubmitting ? "Shortening..." : "Shorten link"}
+                    </Button>
+                  </div>
 
-              {errors.url && (
-                <p role="alert" className="mt-2 text-[13px] text-[var(--danger)]">
-                  {errors.url.message}
-                </p>
-              )}
+                  {errors.url && (
+                    <p role="alert" className="mt-2.5 text-[13px] text-[var(--danger)]">
+                      {errors.url.message}
+                    </p>
+                  )}
 
-              {serverError && (
-                <p
-                  role="alert"
-                  className="mt-3 rounded-[8px] border border-[#fecaca] bg-[var(--danger-soft)] px-3.5 py-2.5 text-[13px] text-[var(--danger)]"
-                >
-                  {serverError}
-                </p>
-              )}
-            </form>
+                  {serverError && (
+                    <p
+                      role="alert"
+                      className="mt-2.5 rounded-[var(--radius-control)] border border-[var(--danger-border)] bg-[var(--danger-soft)] px-3 py-2 text-[13px] text-[var(--danger)]"
+                    >
+                      {serverError}
+                    </p>
+                  )}
+                </form>
 
-            {shortUrl && (
-              <div
-                aria-live="polite"
-                className="mt-4 flex max-w-[580px] flex-col justify-between gap-3 rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-subtle)] sm:flex-row sm:items-center"
-              >
-                <div className="min-w-0">
-                  <p className="text-[12px] font-medium text-[var(--text-secondary)]">
-                    Your short URL
-                  </p>
-                  <a
-                    href={shortUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-0.5 block break-all font-mono text-[15px] font-medium text-[var(--accent)] hover:underline"
+                {shortUrl && (
+                  <div
+                    aria-live="polite"
+                    className="mt-3 flex flex-col justify-between gap-3 rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--bg)] p-3 sm:flex-row sm:items-center"
                   >
-                    {shortUrl}
-                  </a>
-                </div>
+                    <div className="min-w-0">
+                      <p className="text-[11px] font-medium text-[var(--text-muted)]">
+                        Ready to share
+                      </p>
+                      <a
+                        href={shortUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-0.5 block break-all font-mono text-[14px] font-medium text-[var(--accent)] hover:underline"
+                      >
+                        {shortUrl}
+                      </a>
+                    </div>
 
-                <div className="flex shrink-0 flex-wrap items-center gap-2">
-                  <CopyButton value={shortUrl} label="Copy" size="sm" />
-                  <Button asChild variant="secondary" size="sm">
-                    <a href={shortUrl} target="_blank" rel="noopener noreferrer">
-                      Open
-                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </a>
-                  </Button>
-                  <Button type="button" variant="ghost" size="sm" onClick={handleReset}>
-                    New link
-                  </Button>
+                    <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                      <CopyButton value={shortUrl} label="Copy" size="sm" />
+                      <Button asChild variant="secondary" size="sm">
+                        <a href={shortUrl} target="_blank" rel="noopener noreferrer">
+                          Open
+                          <IconExternalLink className="h-3.5 w-3.5" stroke={1.75} aria-hidden="true" />
+                        </a>
+                      </Button>
+                      <Button type="button" variant="ghost" size="sm" onClick={handleReset}>
+                        Reset
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </Card>
+
+              <p className="mt-3 text-[13px] text-[var(--text-muted)]">
+                No account required for instant links.{" "}
+                {isAuthenticated ? (
+                  <Link
+                    to="/app/dashboard"
+                    className="font-medium text-[var(--text-primary)] underline underline-offset-4 hover:text-[var(--accent)]"
+                  >
+                    Go to your dashboard
+                  </Link>
+                ) : (
+                  <Link
+                    to="/sign-up"
+                    className="font-medium text-[var(--text-primary)] underline underline-offset-4 hover:text-[var(--accent)]"
+                  >
+                    Create a free workspace
+                  </Link>
+                )}{" "}
+                for custom aliases and link history.
+              </p>
+            </div>
+
+            {/* Product preview */}
+            <Card className="overflow-hidden border-[var(--border)] bg-[var(--surface)]">
+              <div className="flex items-center justify-between border-b border-[var(--border)] bg-[var(--surface-subtle)]/60 px-4 py-2.5">
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-[12px] font-medium text-[var(--text-primary)]">
+                    {SHORT_DOMAIN_HOST}
+                  </span>
+                  <Badge variant="success">Live</Badge>
                 </div>
+                <span className="text-[11px] font-medium text-[var(--text-muted)]">
+                  Workspace preview
+                </span>
               </div>
-            )}
 
-            <p className="mt-3 text-[12px] text-[var(--text-secondary)]">
-              No account needed for standard links.{" "}
-              <Link to="/sign-up" className="font-medium text-[var(--accent)] hover:underline">
-                Create a free account
-              </Link>{" "}
-              for custom aliases and link history.
-            </p>
+              <div className="divide-y divide-[var(--border)]">
+                {PREVIEW_LINKS.map((item) => (
+                  <div
+                    key={item.short}
+                    className="flex items-center justify-between gap-4 px-4 py-3.5"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="truncate font-mono text-[13px] font-medium text-[var(--text-primary)]">
+                          {item.short}
+                        </span>
+                        {item.custom && <Badge variant="accent">Custom</Badge>}
+                      </div>
+                      <p className="mt-0.5 truncate font-mono text-[12px] text-[var(--text-muted)]">
+                        {item.destination}
+                      </p>
+                    </div>
+
+                    <div className="shrink-0 text-right">
+                      <span className="font-mono text-[13px] font-medium tabular-nums text-[var(--text-primary)]">
+                        {item.clicks}
+                      </span>
+                      <p className="text-[11px] text-[var(--text-muted)]">clicks</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex items-center justify-between border-t border-[var(--border)] bg-[var(--bg)] px-4 py-2.5 text-[12px] text-[var(--text-secondary)]">
+                <span>Search by code, alias, or destination</span>
+                <Link
+                  to={isAuthenticated ? "/app/links" : "/features"}
+                  className="font-medium text-[var(--text-primary)] hover:underline"
+                >
+                  {isAuthenticated ? "Open links" : "See features"}
+                </Link>
+              </div>
+            </Card>
           </div>
         </section>
 
         {/* How it works */}
         <section
           id="how-it-works"
-          className="border-t border-[var(--border)] bg-[var(--surface)] py-20 sm:py-24"
+          className="border-t border-[var(--border)] bg-[var(--surface)] py-16 sm:py-24"
         >
           <div className="mx-auto max-w-[1120px] px-4 sm:px-6">
-            <div className="max-w-[520px]">
-              <p className="text-[12px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-                How it works
-              </p>
-              <h2 className="mt-2 text-[32px] font-semibold leading-[1.15] tracking-[-0.02em]">
-                Three steps from paste to share.
-              </h2>
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <div className="max-w-[520px]">
+                <p className="text-[12px] font-medium uppercase tracking-wider text-[var(--text-secondary)]">
+                  Workflow
+                </p>
+                <h2 className="mt-2 text-[28px] font-semibold leading-[1.15] tracking-[-0.025em] sm:text-[34px]">
+                  Three steps from paste to redirect.
+                </h2>
+              </div>
+              <Button asChild variant="secondary" size="sm">
+                <Link to="/features">Explore all features</Link>
+              </Button>
             </div>
 
-            <div className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-3">
-              {STEPS.map((item) => (
-                <div
-                  key={item.step}
-                  className="rounded-[12px] border border-[var(--border)] bg-[var(--bg)] p-6"
-                >
-                  <span className="font-mono text-[12px] font-medium text-[var(--accent)]">
-                    {item.step}
-                  </span>
-                  <h3 className="mt-4 text-[20px] font-semibold tracking-[-0.02em]">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2 text-[16px] leading-[1.5] text-[var(--text-secondary)]">
-                    {item.description}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Features */}
-        <section id="features" className="border-t border-[var(--border)] py-20 sm:py-24">
-          <div className="mx-auto max-w-[1120px] px-4 sm:px-6">
-            <div className="max-w-[540px]">
-              <p className="text-[12px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-                Features
-              </p>
-              <h2 className="mt-2 text-[32px] font-semibold leading-[1.15] tracking-[-0.02em]">
-                Everything you need, nothing extra.
-              </h2>
-              <p className="mt-3 text-[16px] leading-[1.5] text-[var(--text-secondary)]">
-                Designed around speed, predictable behavior, and clear organization.
-              </p>
-            </div>
-
-            <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2">
-              {FEATURES.map(({ icon: Icon, title, description, sample }) => (
-                <article
-                  key={title}
-                  className="flex flex-col justify-between rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-6"
-                >
+            <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-3">
+              {WORKFLOW_STEPS.map((item) => (
+                <Card key={item.step} className="flex flex-col justify-between bg-[var(--bg)] p-6">
                   <div>
-                    <div className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[var(--accent-soft)] text-[var(--accent)]">
-                      <Icon className="h-5 w-5" aria-hidden="true" />
-                    </div>
-                    <h3 className="mt-5 text-[20px] font-semibold tracking-[-0.02em]">
-                      {title}
+                    <span className="font-mono text-[12px] font-medium text-[var(--accent)]">
+                      {item.step}
+                    </span>
+                    <h3 className="mt-3 text-[17px] font-semibold tracking-[-0.015em]">
+                      {item.title}
                     </h3>
-                    <p className="mt-2 text-[16px] leading-[1.5] text-[var(--text-secondary)]">
-                      {description}
+                    <p className="mt-2 text-[14px] leading-relaxed text-[var(--text-secondary)]">
+                      {item.description}
                     </p>
                   </div>
 
-                  <div className="mt-6 border-t border-[var(--border)] pt-4">
+                  <div className="mt-6 border-t border-[var(--border)] pt-3.5">
                     <code className="font-mono text-[12px] text-[var(--text-secondary)]">
-                      {sample}
+                      {item.spec}
                     </code>
                   </div>
-                </article>
+                </Card>
               ))}
             </div>
           </div>
         </section>
 
-        {/* FAQ */}
+        {/* Capabilities overview */}
+        <section className="border-t border-[var(--border)] py-16 sm:py-24">
+          <div className="mx-auto max-w-[1120px] px-4 sm:px-6">
+            <div className="max-w-[560px]">
+              <p className="text-[12px] font-medium uppercase tracking-wider text-[var(--text-secondary)]">
+                Capabilities
+              </p>
+              <h2 className="mt-2 text-[28px] font-semibold leading-[1.15] tracking-[-0.025em] sm:text-[34px]">
+                Built for speed, clarity, and control.
+              </h2>
+              <p className="mt-3 text-[15px] leading-relaxed text-[var(--text-secondary)]">
+                Start anonymously on the home page, then scale into a signed-in workspace with
+                custom slugs, filtering, and link inspection.
+              </p>
+            </div>
+
+            <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2">
+              <Card className="flex flex-col justify-between p-6">
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-[17px] font-semibold tracking-[-0.015em]">
+                      Custom aliases
+                    </h3>
+                    <Badge variant="accent">Account</Badge>
+                  </div>
+                  <p className="mt-2 text-[14px] leading-relaxed text-[var(--text-secondary)]">
+                    Claim memorable paths for campaigns, docs, and product launches with built-in
+                    conflict detection.
+                  </p>
+                </div>
+
+                <div className="mt-6 flex items-center overflow-hidden rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--bg)]">
+                  <span className="border-r border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-2 font-mono text-[12px] text-[var(--text-secondary)]">
+                    {SHORT_DOMAIN_HOST}/
+                  </span>
+                  <span className="px-3 py-2 font-mono text-[13px] font-medium text-[var(--text-primary)]">
+                    spring-launch
+                  </span>
+                </div>
+              </Card>
+
+              <Card className="flex flex-col justify-between p-6">
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-[17px] font-semibold tracking-[-0.015em]">
+                      Searchable link index
+                    </h3>
+                    <Badge variant="neutral">Workspace</Badge>
+                  </div>
+                  <p className="mt-2 text-[14px] leading-relaxed text-[var(--text-secondary)]">
+                    Filter by custom or auto-generated codes, sort by date or destination, and copy
+                    any link in one click.
+                  </p>
+                </div>
+
+                <div className="mt-6 flex flex-wrap items-center gap-2">
+                  <span className="rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] px-2.5 py-1 text-[12px] font-medium text-[var(--text-primary)]">
+                    All links
+                  </span>
+                  <span className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-[12px] text-[var(--text-secondary)]">
+                    Custom
+                  </span>
+                  <span className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-[12px] text-[var(--text-secondary)]">
+                    Auto
+                  </span>
+                  <span className="ml-auto font-mono text-[12px] text-[var(--text-muted)]">
+                    Newest · Code A–Z
+                  </span>
+                </div>
+              </Card>
+
+              <Card className="flex flex-col justify-between p-6">
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-[17px] font-semibold tracking-[-0.015em]">
+                      Direct HTTP redirects
+                    </h3>
+                    <Badge variant="success">302</Badge>
+                  </div>
+                  <p className="mt-2 text-[14px] leading-relaxed text-[var(--text-secondary)]">
+                    Requests resolve straight to the destination URL without ad banners, countdowns,
+                    or extra hops.
+                  </p>
+                </div>
+
+                <div className="mt-6 rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--bg)] px-3 py-2 font-mono text-[12px] text-[var(--text-secondary)]">
+                  GET /{`{code}`} → 302 Location: https://...
+                </div>
+              </Card>
+
+              <Card className="flex flex-col justify-between p-6">
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-[17px] font-semibold tracking-[-0.015em]">
+                      Verified session security
+                    </h3>
+                    <Badge variant="outline">Auth</Badge>
+                  </div>
+                  <p className="mt-2 text-[14px] leading-relaxed text-[var(--text-secondary)]">
+                    Email verification, Google OAuth, password recovery, and HttpOnly refresh
+                    cookies protect every workspace.
+                  </p>
+                </div>
+
+                <div className="mt-6 rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--bg)] px-3 py-2 font-mono text-[12px] text-[var(--text-secondary)]">
+                  In-memory access token · HttpOnly refresh
+                </div>
+              </Card>
+            </div>
+          </div>
+        </section>
+
+        {/* FAQ preview */}
         <section
           id="faq"
-          className="border-t border-[var(--border)] bg-[var(--surface)] py-20 sm:py-24"
+          className="border-t border-[var(--border)] bg-[var(--surface)] py-16 sm:py-24"
         >
           <div className="mx-auto max-w-[1120px] px-4 sm:px-6">
-            <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1fr_2fr]">
+            <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_1.8fr]">
               <div>
-                <p className="text-[12px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-                  FAQ
+                <p className="text-[12px] font-medium uppercase tracking-wider text-[var(--text-secondary)]">
+                  FAQs
                 </p>
-                <h2 className="mt-2 text-[32px] font-semibold leading-[1.15] tracking-[-0.02em]">
+                <h2 className="mt-2 text-[28px] font-semibold leading-[1.15] tracking-[-0.025em] sm:text-[34px]">
                   Common questions.
                 </h2>
+                <p className="mt-3 text-[14px] leading-relaxed text-[var(--text-secondary)]">
+                  Quick answers on link limits, custom aliases, redirects, and account sessions.
+                </p>
+                <Button asChild variant="secondary" size="sm" className="mt-5">
+                  <Link to="/faqs">View all FAQs</Link>
+                </Button>
               </div>
 
-              <dl className="divide-y divide-[var(--border)] border-y border-[var(--border)]">
-                {FAQS.map((item) => (
-                  <div key={item.question} className="py-6">
-                    <dt className="text-[16px] font-semibold text-[var(--text-primary)]">
-                      {item.question}
-                    </dt>
-                    <dd className="mt-2 text-[16px] leading-[1.5] text-[var(--text-secondary)]">
-                      {item.answer}
-                    </dd>
-                  </div>
+              <Accordion type="single" defaultValue="account-required">
+                {CORE_FAQS.map((item) => (
+                  <AccordionItem key={item.id} value={item.id}>
+                    <AccordionTrigger>{item.question}</AccordionTrigger>
+                    <AccordionContent>{item.answer}</AccordionContent>
+                  </AccordionItem>
                 ))}
-              </dl>
+              </Accordion>
             </div>
           </div>
         </section>
 
         {/* Final CTA */}
-        <section className="border-t border-[var(--border)] py-20 sm:py-24">
+        <section className="border-t border-[var(--border)] py-16 sm:py-20">
           <div className="mx-auto flex max-w-[1120px] flex-col items-start justify-between gap-6 px-4 sm:flex-row sm:items-center sm:px-6">
             <div>
-              <h2 className="text-[32px] font-semibold leading-[1.15] tracking-[-0.02em]">
-                Ready for cleaner links.
+              <h2 className="text-[26px] font-semibold leading-[1.15] tracking-[-0.025em] sm:text-[32px]">
+                Ready to organize every link you share.
               </h2>
-              <p className="mt-2 text-[16px] text-[var(--text-secondary)]">
-                Create your account to claim custom aliases and manage all your links.
+              <p className="mt-2 text-[15px] text-[var(--text-secondary)]">
+                {isAuthenticated
+                  ? "Jump back into your workspace to create and inspect short links."
+                  : "Create a free account to claim custom aliases and track clicks."}
               </p>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
               <Button asChild variant="secondary" size="lg">
-                <Link to="/sign-in">Sign in</Link>
+                <Link to="/features">Compare features</Link>
               </Button>
-              <Button asChild size="lg">
-                <Link to="/sign-up">
-                  Get started
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              </Button>
+              {isAuthenticated ? (
+                <Button asChild size="lg">
+                  <Link to="/app/dashboard">Open dashboard</Link>
+                </Button>
+              ) : (
+                <Button asChild size="lg">
+                  <Link to="/sign-up">Create free account</Link>
+                </Button>
+              )}
             </div>
           </div>
         </section>

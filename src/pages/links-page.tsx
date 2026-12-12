@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link2, Plus, RefreshCw } from "lucide-react";
+import { IconPlus, IconRefresh } from "@tabler/icons-react";
 import type { ShortLink } from "@/api/types";
 import { getErrorMessage } from "@/api/errors";
 import { AppShell } from "@/components/layout/app-shell";
@@ -38,7 +38,7 @@ export function LinksPage() {
       subtitle="Search, copy, and manage every short link you created"
       primaryAction={
         <Button size="sm" onClick={() => setCreateOpen(true)}>
-          <Plus className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+          <IconPlus className="h-4 w-4" stroke={2} aria-hidden="true" />
           <span>Create link</span>
         </Button>
       }
@@ -46,16 +46,16 @@ export function LinksPage() {
       <div className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <h2 className="text-[16px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
+            <h2 className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--text-primary)]">
               Created links
             </h2>
             {!isLoading && (
-              <Badge variant="neutral" className="font-mono">
+              <Badge variant="neutral" className="font-mono tabular-nums">
                 {links.length}
               </Badge>
             )}
           </div>
-          <p className="text-[13px] text-[var(--text-secondary)]">
+          <p className="text-[12px] text-[var(--text-secondary)]">
             All short links saved to your account.
           </p>
         </div>
@@ -79,32 +79,32 @@ export function LinksPage() {
           <Card className="p-6">
             <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
               <div>
-                <h3 className="text-[16px] font-semibold text-[var(--text-primary)]">
+                <h3 className="text-[15px] font-semibold text-[var(--text-primary)]">
                   Unable to load your links
                 </h3>
-                <p role="alert" className="mt-1 text-[14px] text-[var(--danger)]">
+                <p role="alert" className="mt-1 text-[13px] text-[var(--danger)]">
                   {getErrorMessage(error, "Please check your connection and try again.")}
                 </p>
               </div>
               <Button
                 type="button"
                 variant="secondary"
+                size="sm"
                 loading={isFetching}
                 onClick={() => refetch()}
               >
-                <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                <IconRefresh className="h-4 w-4" stroke={1.75} aria-hidden="true" />
                 Try again
               </Button>
             </div>
           </Card>
         ) : links.length === 0 ? (
           <EmptyState
-            icon={<Link2 className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />}
             title="No links yet"
             description="Create your first short link to start sharing clean, memorable URLs."
             action={
               <Button onClick={() => setCreateOpen(true)}>
-                <Plus className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+                <IconPlus className="h-4 w-4" stroke={2} aria-hidden="true" />
                 Create link
               </Button>
             }

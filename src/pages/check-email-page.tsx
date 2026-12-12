@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Mail } from "lucide-react";
+import { IconMail } from "@tabler/icons-react";
 import { resendVerificationEmail } from "@/api/auth";
 import { getErrorMessage } from "@/api/errors";
 import { Button } from "@/components/ui/button";
@@ -76,9 +76,9 @@ export function CheckEmailPage() {
       <div className="space-y-8">
         {/* Message */}
         <div>
-          <Mail
-            className="h-9 w-9 text-[var(--accent)]"
-            strokeWidth={1.5}
+          <IconMail
+            className="h-8 w-8 text-[var(--primary)]"
+            stroke={1.75}
             aria-hidden="true"
           />
 

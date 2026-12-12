@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { CheckCircle2 } from "lucide-react";
+import { IconCheck } from "@tabler/icons-react";
 import { forgotPassword } from "@/api/auth";
 import { normalizeApiError } from "@/api/errors";
 import { Button } from "@/components/ui/button";
@@ -65,8 +65,8 @@ export function ForgotPasswordPage() {
     >
       {sentMessage ? (
         <div className="space-y-5">
-          <div className="flex h-11 w-11 items-center justify-center rounded-[12px] bg-[var(--success-soft)] text-[var(--success)]">
-            <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
+          <div className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-control)] border border-[var(--success-border)] bg-[var(--success-soft)] text-[var(--success)]">
+            <IconCheck className="h-5 w-5" stroke={2} aria-hidden="true" />
           </div>
           <p className="text-[14px] text-[var(--text-primary)]">{sentMessage}</p>
           <Button asChild className="w-full">

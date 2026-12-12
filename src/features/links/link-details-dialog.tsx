@@ -1,4 +1,4 @@
-import { ExternalLink, Trash2 } from "lucide-react";
+import { IconExternalLink, IconTrash } from "@tabler/icons-react";
 import type { ShortLink } from "@/api/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -36,7 +36,7 @@ export function LinkDetailsDialog({
 
         {link && (
           <div className="mt-5 space-y-4">
-            <div className="rounded-[12px] border border-[var(--border)] bg-[var(--bg)] p-4">
+            <div className="rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--bg)] p-4">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[12px] font-medium text-[var(--text-secondary)]">
                   Short link
@@ -56,7 +56,7 @@ export function LinkDetailsDialog({
               </div>
             </div>
 
-            <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-4">
+            <div className="rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] p-4">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[12px] font-medium text-[var(--text-secondary)]">
                   Destination URL
@@ -75,7 +75,7 @@ export function LinkDetailsDialog({
               </p>
             </div>
 
-            <dl className="grid grid-cols-2 gap-4 rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-4 text-[13px]">
+            <dl className="grid grid-cols-2 gap-4 rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] p-4 text-[13px]">
               <div>
                 <dt className="text-[12px] text-[var(--text-secondary)]">Short code</dt>
                 <dd className="mt-1 font-mono font-medium text-[var(--text-primary)]">
@@ -90,13 +90,11 @@ export function LinkDetailsDialog({
               </div>
               {typeof link.clicks === "number" && (
                 <div>
-                <dt className="text-[12px] text-[var(--text-secondary)]">
-                  Total clicks
-                </dt>
-                <dd className="mt-1 font-mono text-lg font-semibold text-[var(--text-primary)]">
-                  {(link.clicks ?? 0).toLocaleString()}
-                </dd>
-              </div>
+                  <dt className="text-[12px] text-[var(--text-secondary)]">Total clicks</dt>
+                  <dd className="mt-1 font-mono text-lg font-semibold tabular-nums text-[var(--text-primary)]">
+                    {(link.clicks ?? 0).toLocaleString()}
+                  </dd>
+                </div>
               )}
             </dl>
 
@@ -110,7 +108,7 @@ export function LinkDetailsDialog({
                   onRequestDelete(link);
                 }}
               >
-                <Trash2 className="h-4 w-4" aria-hidden="true" />
+                <IconTrash className="h-4 w-4" stroke={1.75} aria-hidden="true" />
                 Delete link
               </Button>
 
@@ -118,7 +116,7 @@ export function LinkDetailsDialog({
                 <Button asChild variant="secondary">
                   <a href={link.shortUrl} target="_blank" rel="noopener noreferrer">
                     Open link
-                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    <IconExternalLink className="h-3.5 w-3.5" stroke={1.75} aria-hidden="true" />
                   </a>
                 </Button>
                 <Button type="button" onClick={() => onOpenChange(false)}>

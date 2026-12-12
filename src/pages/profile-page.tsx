@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { LogOut, RefreshCw } from "lucide-react";
 import { getErrorMessage } from "@/api/errors";
 import { AppShell } from "@/components/layout/app-shell";
 import { Badge } from "@/components/ui/badge";
@@ -12,7 +11,7 @@ import { useUserProfileQuery } from "@/features/profile/use-user";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 
 export function ProfilePage() {
-  useDocumentTitle("Profile");
+  useDocumentTitle("Account");
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [signingOut, setSigningOut] = useState(false);
@@ -32,13 +31,12 @@ export function ProfilePage() {
   };
 
   return (
-    <AppShell title="Profile">
+    <AppShell title="Account" subtitle="Manage your workspace profile and browser session">
       <div className="max-w-2xl space-y-6">
-        {/* Account details */}
         <Card>
           <CardHeader>
-            <CardTitle>Account</CardTitle>
-            
+            <CardTitle>Profile</CardTitle>
+            <CardDescription>Identity details tied to your Quitly workspace.</CardDescription>
           </CardHeader>
 
           <CardContent className="space-y-4">
@@ -49,7 +47,7 @@ export function ProfilePage() {
               </div>
             ) : isError && !account ? (
               <div className="space-y-3">
-                <p role="alert" className="text-[14px] text-[var(--danger)]">
+                <p role="alert" className="text-[13px] text-[var(--danger)]">
                   {getErrorMessage(error, "Unable to load profile details.")}
                 </p>
                 <Button
@@ -59,7 +57,6 @@ export function ProfilePage() {
                   loading={isFetching}
                   onClick={() => refetch()}
                 >
-                  <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                   Retry
                 </Button>
               </div>
@@ -86,7 +83,7 @@ export function ProfilePage() {
                 {account?.provider && (
                   <div className="flex flex-col gap-1 py-3.5 sm:flex-row sm:items-center sm:justify-between">
                     <dt className="text-[13px] font-medium text-[var(--text-secondary)]">
-                      Provider
+                      Sign-in method
                     </dt>
                     <dd className="text-[13px] capitalize text-[var(--text-primary)]">
                       {account.provider}
@@ -111,27 +108,24 @@ export function ProfilePage() {
           </CardContent>
         </Card>
 
-        
-
-        {/* Session / Sign out */}
         <Card>
           <CardContent className="flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center">
             <div>
-              <h3 className="text-[16px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
-                Session
+              <h3 className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--text-primary)]">
+                Browser session
               </h3>
-              <p className="mt-1 text-[14px] text-[var(--text-secondary)]">
-                Sign out of Quitly on this browser.
+              <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
+                End your authenticated session on this device.
               </p>
             </div>
 
             <Button
               type="button"
               variant="secondary"
+              size="sm"
               loading={signingOut}
               onClick={handleSignOut}
             >
-              <LogOut className="h-4 w-4" aria-hidden="true" />
               {signingOut ? "Signing out..." : "Sign out"}
             </Button>
           </CardContent>

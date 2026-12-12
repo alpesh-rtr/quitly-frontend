@@ -7,6 +7,8 @@ import { ProtectedRoute, PublicOnlyRoute } from "@/features/auth/route-guards";
 import { queryClient } from "@/lib/query-client";
 import { AppErrorBoundary } from "@/pages/error-page";
 import { LandingPage } from "@/pages/landing-page";
+import { FeaturesPage } from "@/pages/features-page";
+import { FaqsPage } from "@/pages/faqs-page";
 import { SignUpPage } from "@/pages/sign-up-page";
 import { SignInPage } from "@/pages/sign-in-page";
 import { CheckEmailPage } from "@/pages/check-email-page";
@@ -26,6 +28,9 @@ export function App() {
             <Routes>
               {/* Public marketing */}
               <Route path="/" element={<LandingPage />} />
+              <Route path="/features" element={<FeaturesPage />} />
+              <Route path="/faqs" element={<FaqsPage />} />
+              <Route path="/faq" element={<Navigate to="/faqs" replace />} />
 
               {/* Public-only auth routes */}
               <Route element={<PublicOnlyRoute />}>

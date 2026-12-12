@@ -1,13 +1,13 @@
 import { useMemo, useState } from "react";
 import {
-  ArrowUpRight,
-  Copy,
-  Eye,
-  MoreHorizontal,
-  RefreshCw,
-  Search,
-  Trash2,
-} from "lucide-react";
+  IconCopy,
+  IconDots,
+  IconExternalLink,
+  IconEye,
+  IconRefresh,
+  IconSearch,
+  IconTrash,
+} from "@tabler/icons-react";
 import type { ShortLink } from "@/api/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -29,6 +29,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useCopy } from "@/hooks/use-copy";
 import { cn, formatShortDate } from "@/lib/utils";
@@ -64,8 +65,6 @@ export function LinksTable({
   const [sort, setSort] = useState<SortKey>("newest");
   const [filter, setFilter] = useState<FilterKey>("all");
   const { copy } = useCopy(1500);
-
-  const showClicksColumn = true;
 
   const counts = useMemo(() => {
     const custom = links.filter((item) => Boolean(item.alias)).length;
@@ -112,38 +111,33 @@ export function LinksTable({
 
   return (
     <div className="space-y-4">
-      {/* Mobile-first filter & search controls */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="grid grid-cols-3 gap-1 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] p-1 sm:inline-flex">
-          {(
-            [
-              { key: "all", label: "All", count: counts.all },
-              { key: "custom", label: "Custom", count: counts.custom },
-              { key: "generated", label: "Auto", count: counts.generated },
-            ] as const
-          ).map((tab) => (
-            <button
-              key={tab.key}
-              type="button"
-              onClick={() => setFilter(tab.key)}
-              className={cn(
-                "inline-flex items-center justify-center gap-1.5 rounded-[7px] px-3 py-1.5 text-[13px] font-medium transition-colors duration-150",
-                filter === tab.key
-                  ? "bg-[var(--accent-soft)] text-[var(--accent)]"
-                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-              )}
-            >
-              <span>{tab.label}</span>
-              <span className="font-mono text-[11px] opacity-80">{tab.count}</span>
-            </button>
-          ))}
-        </div>
+        <Tabs
+          value={filter}
+          onValueChange={(value) => setFilter(value as FilterKey)}
+          className="w-full lg:w-auto"
+        >
+          <TabsList className="grid w-full grid-cols-3 sm:inline-flex sm:w-auto">
+            <TabsTrigger value="all">
+              <span>All</span>
+              <span className="font-mono text-[11px] opacity-70">{counts.all}</span>
+            </TabsTrigger>
+            <TabsTrigger value="custom">
+              <span>Custom</span>
+              <span className="font-mono text-[11px] opacity-70">{counts.custom}</span>
+            </TabsTrigger>
+            <TabsTrigger value="generated">
+              <span>Auto</span>
+              <span className="font-mono text-[11px] opacity-70">{counts.generated}</span>
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-0 flex-1 sm:w-64 sm:flex-initial">
-            <Search
+            <IconSearch
               className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
-              strokeWidth={1.75}
+              stroke={1.75}
               aria-hidden="true"
             />
             <Input
@@ -164,7 +158,7 @@ export function LinksTable({
               id="links-sort"
               value={sort}
               onChange={(e) => setSort(e.target.value as SortKey)}
-              className="h-10 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+              className="h-9 rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] text-[var(--text-primary)] shadow-[var(--shadow-subtle)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
             >
               <option value="newest">Newest</option>
               <option value="oldest">Oldest</option>
@@ -183,9 +177,9 @@ export function LinksTable({
                 onClick={onRefresh}
                 disabled={isRefreshing}
               >
-                <RefreshCw
+                <IconRefresh
                   className={cn("h-4 w-4", isRefreshing && "animate-spin")}
-                  strokeWidth={1.75}
+                  stroke={1.75}
                   aria-hidden="true"
                 />
               </Button>
@@ -197,9 +191,7 @@ export function LinksTable({
 
       {filteredLinks.length === 0 ? (
         <Card className="p-10 text-center">
-          <p className="text-[14px] font-medium text-[var(--text-primary)]">
-            No matching links
-          </p>
+          <p className="text-[14px] font-medium text-[var(--text-primary)]">No matching links</p>
           <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
             {search.trim()
               ? "Try another search term or clear your search query."
@@ -226,10 +218,10 @@ export function LinksTable({
           <Card className="hidden overflow-hidden md:block">
             <Table>
               <TableHeader>
-                <TableRow className="bg-[var(--bg)]/60 hover:bg-[var(--bg)]/60">
+                <TableRow className="bg-[var(--surface-subtle)]/50 hover:bg-[var(--surface-subtle)]/50">
                   <TableHead>Short link</TableHead>
                   <TableHead>Destination</TableHead>
-                  {showClicksColumn && <TableHead>Clicks</TableHead>}
+                  <TableHead>Clicks</TableHead>
                   <TableHead>Created</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
@@ -256,7 +248,7 @@ export function LinksTable({
                       <TableCell className="max-w-[360px]">
                         <div className="flex items-center gap-2">
                           {host && (
-                            <span className="shrink-0 rounded-[6px] border border-[var(--border)] bg-[var(--bg)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
+                            <span className="shrink-0 rounded-md border border-[var(--border)] bg-[var(--bg)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
                               {host}
                             </span>
                           )}
@@ -273,11 +265,9 @@ export function LinksTable({
                         </div>
                       </TableCell>
 
-                      {showClicksColumn && (
-                       <TableCell className="whitespace-nowrap font-mono text-[13px] text-[var(--text-primary)]">
-                       {(link.clicks ?? 0).toLocaleString()}
-                     </TableCell>
-                      )}
+                      <TableCell className="whitespace-nowrap font-mono text-[13px] tabular-nums text-[var(--text-primary)]">
+                        {(link.clicks ?? 0).toLocaleString()}
+                      </TableCell>
 
                       <TableCell className="whitespace-nowrap text-[13px] text-[var(--text-secondary)]">
                         {formatShortDate(link.createdAt)}
@@ -296,7 +286,11 @@ export function LinksTable({
                                   rel="noopener noreferrer"
                                   aria-label={`Open ${link.shortUrl}`}
                                 >
-                                  <ArrowUpRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                                  <IconExternalLink
+                                    className="h-4 w-4"
+                                    stroke={1.75}
+                                    aria-hidden="true"
+                                  />
                                 </a>
                               </Button>
                             </TooltipTrigger>
@@ -311,14 +305,14 @@ export function LinksTable({
                                 size="icon-sm"
                                 aria-label={`More actions for ${link.shortUrl}`}
                               >
-                                <MoreHorizontal className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                                <IconDots className="h-4 w-4" stroke={1.75} aria-hidden="true" />
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
                               <DropdownMenuItem onSelect={() => onInspect(link)}>
-                                <Eye
+                                <IconEye
                                   className="h-4 w-4 text-[var(--text-secondary)]"
-                                  strokeWidth={1.75}
+                                  stroke={1.75}
                                   aria-hidden="true"
                                 />
                                 View details
@@ -326,9 +320,9 @@ export function LinksTable({
                               <DropdownMenuItem
                                 onSelect={() => void copy(link.shortUrl, "Short link copied")}
                               >
-                                <Copy
+                                <IconCopy
                                   className="h-4 w-4 text-[var(--text-secondary)]"
-                                  strokeWidth={1.75}
+                                  stroke={1.75}
                                   aria-hidden="true"
                                 />
                                 Copy short link
@@ -339,9 +333,9 @@ export function LinksTable({
                                     void copy(link.originalUrl, "Destination URL copied")
                                   }
                                 >
-                                  <Copy
+                                  <IconCopy
                                     className="h-4 w-4 text-[var(--text-secondary)]"
-                                    strokeWidth={1.75}
+                                    stroke={1.75}
                                     aria-hidden="true"
                                   />
                                   Copy destination
@@ -352,7 +346,7 @@ export function LinksTable({
                                 destructive
                                 onSelect={() => onRequestDelete(link)}
                               >
-                                <Trash2 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                                <IconTrash className="h-4 w-4" stroke={1.75} aria-hidden="true" />
                                 Delete link
                               </DropdownMenuItem>
                             </DropdownMenuContent>
@@ -365,7 +359,7 @@ export function LinksTable({
               </TableBody>
             </Table>
 
-            <div className="flex items-center justify-between border-t border-[var(--border)] bg-[var(--bg)]/40 px-4 py-2.5 text-[12px] text-[var(--text-secondary)]">
+            <div className="flex items-center justify-between border-t border-[var(--border)] bg-[var(--surface-subtle)]/35 px-4 py-2.5 text-[12px] text-[var(--text-secondary)]">
               <span>
                 Showing {filteredLinks.length} of {links.length}{" "}
                 {links.length === 1 ? "link" : "links"}
@@ -388,7 +382,7 @@ export function LinksTable({
                         href={link.shortUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="block break-all font-mono text-[14px] font-medium text-[var(--text-primary)] hover:text-[var(--accent)] hover:underline"
+                        className="block break-all font-mono text-[13px] font-medium text-[var(--text-primary)] hover:text-[var(--accent)] hover:underline"
                       >
                         {link.shortUrl}
                       </a>
@@ -403,7 +397,7 @@ export function LinksTable({
 
                   <div className="mt-2 flex items-center gap-2">
                     {host && (
-                      <span className="shrink-0 rounded-[6px] border border-[var(--border)] bg-[var(--bg)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
+                      <span className="shrink-0 rounded-md border border-[var(--border)] bg-[var(--bg)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
                         {host}
                       </span>
                     )}
@@ -413,11 +407,9 @@ export function LinksTable({
                   </div>
 
                   <div className="mt-3 flex items-center justify-between border-t border-[var(--border)] pt-3">
-                    <div className="flex items-center gap-3 text-[12px] text-[var(--text-secondary)]">
-                    <span className="font-mono">
+                    <span className="font-mono text-[12px] tabular-nums text-[var(--text-secondary)]">
                       {(link.clicks ?? 0).toLocaleString()} clicks
                     </span>
-                    </div>
 
                     <div className="flex items-center gap-1">
                       <Button
@@ -427,7 +419,7 @@ export function LinksTable({
                         aria-label={`Details for ${link.shortUrl}`}
                         onClick={() => onInspect(link)}
                       >
-                        <Eye className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                        <IconEye className="h-4 w-4" stroke={1.75} aria-hidden="true" />
                       </Button>
                       <Button asChild variant="ghost" size="icon-sm">
                         <a
@@ -436,7 +428,11 @@ export function LinksTable({
                           rel="noopener noreferrer"
                           aria-label={`Open ${link.shortUrl}`}
                         >
-                          <ArrowUpRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                          <IconExternalLink
+                            className="h-4 w-4"
+                            stroke={1.75}
+                            aria-hidden="true"
+                          />
                         </a>
                       </Button>
                       <Button
@@ -447,7 +443,7 @@ export function LinksTable({
                         onClick={() => onRequestDelete(link)}
                         className="text-[var(--text-secondary)] hover:bg-[var(--danger-soft)] hover:text-[var(--danger)]"
                       >
-                        <Trash2 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                        <IconTrash className="h-4 w-4" stroke={1.75} aria-hidden="true" />
                       </Button>
                     </div>
                   </div>

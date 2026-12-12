@@ -1,4 +1,4 @@
-import { Check, Copy } from "lucide-react";
+import { IconCheck, IconCopy } from "@tabler/icons-react";
 import { Button, type ButtonProps } from "./button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
 import { useCopy } from "@/hooks/use-copy";
@@ -31,15 +31,16 @@ export function CopyButton({
       onClick={() => copy(value, toastMessage)}
       aria-label={copied ? "Copied" : label}
       className={cn(
-        copied && "border-[#bbf7d0] bg-[var(--success-soft)] text-[var(--success)] hover:bg-[var(--success-soft)]",
+        copied &&
+          "border-[var(--success-border)] bg-[var(--success-soft)] text-[var(--success)] hover:bg-[var(--success-soft)]",
         className
       )}
       {...props}
     >
       {copied ? (
-        <Check className="h-3.5 w-3.5 transition-transform duration-150 ease-out" aria-hidden="true" />
+        <IconCheck className="h-3.5 w-3.5" stroke={2} aria-hidden="true" />
       ) : (
-        <Copy className="h-3.5 w-3.5 transition-transform duration-150 ease-out" aria-hidden="true" />
+        <IconCopy className="h-3.5 w-3.5" stroke={1.75} aria-hidden="true" />
       )}
       {!iconOnly && <span>{copied ? "Copied" : label}</span>}
     </Button>

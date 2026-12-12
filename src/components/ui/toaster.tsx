@@ -9,9 +9,9 @@ export function Toaster() {
           background: "var(--surface)",
           color: "var(--text-primary)",
           border: "1px solid var(--border)",
-          borderRadius: "12px",
+          borderRadius: "var(--radius-card)",
           fontFamily: "var(--font-sans)",
-          fontSize: "14px",
+          fontSize: "13px",
           boxShadow: "var(--shadow-popover)",
         },
       }}

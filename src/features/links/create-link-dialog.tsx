@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { ExternalLink, Plus } from "lucide-react";
+import { IconExternalLink } from "@tabler/icons-react";
 import {
   Dialog,
   DialogContent,
@@ -102,7 +102,7 @@ function CreateLinkFormBody({ defaultUrl, onClose }: CreateLinkFormBodyProps) {
   if (createdShortUrl) {
     return (
       <div className="mt-5 space-y-4">
-        <div className="rounded-[12px] border border-[var(--border)] bg-[var(--bg)] p-4">
+        <div className="rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--bg)] p-4">
           <p className="text-[12px] font-medium text-[var(--text-secondary)]">
             Your short link is ready
           </p>
@@ -110,7 +110,7 @@ function CreateLinkFormBody({ defaultUrl, onClose }: CreateLinkFormBodyProps) {
             href={createdShortUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-1.5 block break-all font-mono text-[15px] font-medium text-[var(--accent)] hover:underline"
+            className="mt-1.5 block break-all font-mono text-[14px] font-medium text-[var(--accent)] hover:underline"
           >
             {createdShortUrl}
           </a>
@@ -121,7 +121,7 @@ function CreateLinkFormBody({ defaultUrl, onClose }: CreateLinkFormBodyProps) {
           <Button asChild variant="secondary" size="md">
             <a href={createdShortUrl} target="_blank" rel="noopener noreferrer">
               Open
-              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              <IconExternalLink className="h-3.5 w-3.5" stroke={1.75} aria-hidden="true" />
             </a>
           </Button>
           <Button
@@ -133,7 +133,6 @@ function CreateLinkFormBody({ defaultUrl, onClose }: CreateLinkFormBodyProps) {
               setServerError(null);
             }}
           >
-            <Plus className="h-4 w-4" aria-hidden="true" />
             Create another
           </Button>
         </div>
@@ -167,8 +166,8 @@ function CreateLinkFormBody({ defaultUrl, onClose }: CreateLinkFormBodyProps) {
           <span className="text-[12px] text-[var(--text-muted)]">Optional</span>
         </div>
 
-        <div className="mt-1.5 flex h-10 items-center overflow-hidden rounded-[8px] border border-[var(--border)] bg-[var(--surface)] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--accent)]">
-          <span className="flex h-full shrink-0 items-center border-r border-[var(--border)] bg-[var(--bg)] px-3 font-mono text-[12px] text-[var(--text-secondary)]">
+        <div className="mt-1.5 flex h-9 items-center overflow-hidden rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-subtle)] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--primary)]">
+          <span className="flex h-full shrink-0 items-center border-r border-[var(--border)] bg-[var(--surface-subtle)] px-3 font-mono text-[12px] text-[var(--text-secondary)]">
             {SHORT_DOMAIN_HOST}/
           </span>
           <input
@@ -178,7 +177,7 @@ function CreateLinkFormBody({ defaultUrl, onClose }: CreateLinkFormBodyProps) {
             spellCheck={false}
             placeholder="my-link"
             aria-invalid={Boolean(errors.alias) || undefined}
-            className="h-full min-w-0 flex-1 bg-transparent px-3 font-mono text-[14px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
+            className="h-full min-w-0 flex-1 bg-transparent px-3 font-mono text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
             {...register("alias")}
           />
         </div>
@@ -197,7 +196,7 @@ function CreateLinkFormBody({ defaultUrl, onClose }: CreateLinkFormBodyProps) {
       {serverError && (
         <p
           role="alert"
-          className="rounded-[8px] border border-[#fecaca] bg-[var(--danger-soft)] px-3 py-2 text-[13px] text-[var(--danger)]"
+          className="rounded-[var(--radius-control)] border border-[var(--danger-border)] bg-[var(--danger-soft)] px-3 py-2 text-[13px] text-[var(--danger)]"
         >
           {serverError}
         </p>
