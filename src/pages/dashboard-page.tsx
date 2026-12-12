@@ -22,6 +22,7 @@ import { DeleteLinkDialog } from "@/features/links/delete-link-dialog";
 import { LinkDetailsDialog } from "@/features/links/link-details-dialog";
 import { useDeleteLinkMutation, useLinksQuery } from "@/features/links/use-links";
 import { useDocumentTitle } from "@/hooks/use-document-title";
+import { SHORT_DOMAIN_HOST } from "@/lib/env";
 import { formatShortDate } from "@/lib/utils";
 
 const RECENT_LIMIT = 8;
@@ -216,7 +217,7 @@ export function DashboardPage() {
         </Card>
 
         {/* Top summary cards */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Card className="flex flex-col justify-between p-5">
             <div className="flex items-center justify-between gap-2">
               <p className="text-[12px] font-medium text-[var(--text-secondary)]">Total links</p>
@@ -250,6 +251,19 @@ export function DashboardPage() {
               {totalClicks !== null && counts.all > 0
                 ? `${Math.round(totalClicks / counts.all).toLocaleString()} avg per link`
                 : "Across all short links"}
+            </p>
+          </Card>
+
+          <Card className="flex flex-col justify-between p-5">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[12px] font-medium text-[var(--text-secondary)]">Short domain</p>
+              <Badge variant="success">Active</Badge>
+            </div>
+            <div className="mt-3 truncate font-mono text-[20px] font-semibold leading-none tracking-[-0.02em] text-[var(--text-primary)]">
+              {SHORT_DOMAIN_HOST}
+            </div>
+            <p className="mt-2.5 text-[12px] text-[var(--text-muted)]">
+              Links are created at {SHORT_DOMAIN_HOST}
             </p>
           </Card>
         </div>
