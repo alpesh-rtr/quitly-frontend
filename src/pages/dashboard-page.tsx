@@ -1,17 +1,14 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import {
-  IconArrowRight,
+  IconChartBar,
   IconExternalLink,
   IconLink,
   IconPlus,
-  IconX,
+  IconTag,
 } from "@tabler/icons-react";
 import type { ShortLink } from "@/api/types";
-import { getErrorMessage, normalizeApiError } from "@/api/errors";
+import { getErrorMessage } from "@/api/errors";
 import { AppShell } from "@/components/layout/app-shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -24,37 +21,13 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { CreateLinkDialog } from "@/features/links/create-link-dialog";
 import { DeleteLinkDialog } from "@/features/links/delete-link-dialog";
 import { LinkDetailsDialog } from "@/features/links/link-details-dialog";
-import {
-  useCreateLinkMutation,
-  useDeleteLinkMutation,
-  useLinksQuery,
-} from "@/features/links/use-links";
+import { useDeleteLinkMutation, useLinksQuery } from "@/features/links/use-links";
 import { useDocumentTitle } from "@/hooks/use-document-title";
-import { cn, formatShortDate, normalizeUrlInput } from "@/lib/utils";
+import { formatShortDate } from "@/lib/utils";
 
 const RECENT_LIMIT = 8;
 
 type DashboardFilter = "all" | "custom" | "auto";
-
-const quickShortenSchema = z.object({
-  url: z
-    .string()
-    .trim()
-    .min(1, "Enter a destination URL.")
-    .refine(
-      (val) => {
-        try {
-          const parsed = new URL(normalizeUrlInput(val));
-          return parsed.protocol === "http:" || parsed.protocol === "https:";
-        } catch {
-          return false;
-        }
-      },
-      { message: "Enter a valid URL starting with http:// or https://." }
-    ),
-});
-
-type QuickShortenValues = z.infer<typeof quickShortenSchema>;
 
 function stripProtocol(url: string): string {
   return url.replace(/^https?:\/\//i, "");
@@ -64,25 +37,6 @@ function getCreatedTimestamp(value: string | null): number {
   if (!value) return 0;
   const ts = new Date(value).getTime();
   return Number.isNaN(ts) ? 0 : ts;
-}
-
-function StatItem({
-  label,
-  value,
-  className,
-}: {
-  label: string;
-  value: ReactNode;
-  className?: string;
-}) {
-  return (
-    <div className={cn("border-b border-r border-[var(--border)] px-5 py-4", className)}>
-      <dt className="text-[12px] font-medium text-[var(--text-secondary)]">{label}</dt>
-      <dd className="mt-1.5 text-[24px] font-semibold leading-tight tracking-[-0.025em] tabular-nums text-[var(--text-primary)]">
-        {value}
-      </dd>
-    </div>
-  );
 }
 
 function RecentLinkRow({
@@ -170,8 +124,6 @@ export function DashboardPage() {
   const [linkToInspect, setLinkToInspect] = useState<ShortLink | null>(null);
   const [linkToDelete, setLinkToDelete] = useState<ShortLink | null>(null);
   const [filter, setFilter] = useState<DashboardFilter>("all");
-  const [quickCreatedUrl, setQuickCreatedUrl] = useState<string | null>(null);
-  const [quickError, setQuickError] = useState<string | null>(null);
 
   useEffect(() => {
     if (searchParams.has("url")) {
@@ -190,39 +142,7 @@ export function DashboardPage() {
     isFetching,
   } = useLinksQuery();
 
-  const createMutation = useCreateLinkMutation();
   const deleteMutation = useDeleteLinkMutation();
-
-  const {
-    register,
-    handleSubmit,
-    reset,
-    setError,
-    formState: { errors },
-  } = useForm<QuickShortenValues>({
-    resolver: zodResolver(quickShortenSchema),
-    defaultValues: { url: "" },
-  });
-
-  const onQuickSubmit = async (values: QuickShortenValues) => {
-    setQuickError(null);
-    setQuickCreatedUrl(null);
-    try {
-      const result = await createMutation.mutateAsync({
-        url: normalizeUrlInput(values.url),
-        alias: null,
-      });
-      setQuickCreatedUrl(result.shortUrl);
-      reset({ url: "" });
-    } catch (err) {
-      const normalized = normalizeApiError(err, "Unable to create short link.");
-      if (normalized.fieldErrors?.url) {
-        setError("url", { message: normalized.fieldErrors.url });
-      } else {
-        setQuickError(normalized.message);
-      }
-    }
-  };
 
   const sortedLinks = useMemo(() => {
     return links
@@ -278,136 +198,72 @@ export function DashboardPage() {
         </Button>
       }
     >
-      <div className="space-y-5">
-        {/* Compact quick shorten bar */}
-        <Card className="p-4">
-          <form onSubmit={handleSubmit(onQuickSubmit)} noValidate>
-            <div className="flex flex-col gap-2.5 sm:flex-row">
-              <div className="relative min-w-0 flex-1">
-                <label htmlFor="quick-url" className="sr-only">
-                  Destination URL
-                </label>
-                <IconLink
-                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
-                  stroke={1.75}
-                  aria-hidden="true"
-                />
-                <input
-                  id="quick-url"
-                  type="url"
-                  inputMode="url"
-                  autoComplete="off"
-                  spellCheck={false}
-                  placeholder="Paste a long URL to shorten..."
-                  aria-invalid={Boolean(errors.url) || undefined}
-                  className={cn(
-                    "flex h-10 w-full rounded-[var(--radius-control)] border bg-[var(--bg)] pl-9 pr-3 font-mono text-[13px] text-[var(--text-primary)] shadow-[var(--shadow-subtle)] transition-colors placeholder:font-sans placeholder:text-[var(--text-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]",
-                    errors.url
-                      ? "border-[var(--danger)] focus-visible:outline-[var(--danger)]"
-                      : "border-[var(--border)]"
-                  )}
-                  {...register("url")}
-                />
-              </div>
-
-              <Button
-                type="submit"
-                size="lg"
-                loading={createMutation.isPending}
-                className="shrink-0"
-              >
-                <span>{createMutation.isPending ? "Shortening..." : "Shorten"}</span>
-                {!createMutation.isPending && (
-                  <IconArrowRight className="h-4 w-4" stroke={2} aria-hidden="true" />
-                )}
-              </Button>
+      <div className="space-y-6">
+        {/* Top summary cards */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <Card className="flex flex-col justify-between p-5">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[12px] font-medium text-[var(--text-secondary)]">Total links</p>
+              <IconLink className="h-4 w-4 text-[var(--text-muted)]" stroke={1.75} aria-hidden="true" />
             </div>
+            <div className="mt-3 text-[28px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-[var(--text-primary)]">
+              {isLoading ? <Skeleton className="h-7 w-14" /> : counts.all.toLocaleString()}
+            </div>
+            <p className="mt-2.5 text-[12px] text-[var(--text-muted)]">Saved in workspace</p>
+          </Card>
 
-            {(errors.url || quickError) && (
-              <div role="alert" className="mt-2 text-[12px] text-[var(--danger)]">
-                {errors.url && <p>{errors.url.message}</p>}
-                {quickError && <p>{quickError}</p>}
+          <Card className="flex flex-col justify-between p-5">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[12px] font-medium text-[var(--text-secondary)]">Link types</p>
+              <IconTag className="h-4 w-4 text-[var(--text-muted)]" stroke={1.75} aria-hidden="true" />
+            </div>
+            {isLoading ? (
+              <div className="mt-3">
+                <Skeleton className="h-7 w-28" />
+              </div>
+            ) : (
+              <div className="mt-3 grid grid-cols-2 divide-x divide-[var(--border)]">
+                <div className="pr-3">
+                  <span className="block text-[28px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-[var(--text-primary)]">
+                    {counts.custom.toLocaleString()}
+                  </span>
+                  <span className="mt-2 block text-[12px] text-[var(--text-muted)]">Custom</span>
+                </div>
+                <div className="pl-4">
+                  <span className="block text-[28px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-[var(--text-primary)]">
+                    {counts.auto.toLocaleString()}
+                  </span>
+                  <span className="mt-2 block text-[12px] text-[var(--text-muted)]">Auto</span>
+                </div>
               </div>
             )}
-          </form>
+          </Card>
 
-          {quickCreatedUrl && (
-            <div
-              aria-live="polite"
-              className="mt-3 flex items-center justify-between gap-3 rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2"
-            >
-              <a
-                href={quickCreatedUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="min-w-0 truncate font-mono text-[13px] font-medium text-[var(--accent)] hover:underline"
-              >
-                {quickCreatedUrl}
-              </a>
-
-              <div className="flex shrink-0 items-center gap-1">
-                <CopyButton value={quickCreatedUrl} label="Copy" size="sm" />
-                <Button asChild variant="ghost" size="icon-sm">
-                  <a
-                    href={quickCreatedUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Open ${quickCreatedUrl}`}
-                  >
-                    <IconExternalLink className="h-4 w-4" stroke={1.75} aria-hidden="true" />
-                  </a>
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label="Dismiss created link"
-                  onClick={() => setQuickCreatedUrl(null)}
-                >
-                  <IconX className="h-4 w-4" stroke={1.75} aria-hidden="true" />
-                </Button>
-              </div>
+          <Card className="flex flex-col justify-between p-5">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[12px] font-medium text-[var(--text-secondary)]">Total clicks</p>
+              <IconChartBar
+                className="h-4 w-4 text-[var(--text-muted)]"
+                stroke={1.75}
+                aria-hidden="true"
+              />
             </div>
-          )}
-        </Card>
-
-        {/* Clean 3-metric strip */}
-        <Card className="overflow-hidden">
-          <dl className="-mb-px -mr-px grid grid-cols-1 sm:grid-cols-3">
-            <StatItem
-              label="Total links"
-              value={isLoading ? <Skeleton className="h-7 w-14" /> : counts.all.toLocaleString()}
-            />
-            <StatItem
-              label="Custom / Auto"
-              value={
-                isLoading ? (
-                  <Skeleton className="h-7 w-24" />
-                ) : (
-                  <span>
-                    {counts.custom.toLocaleString()}{" "}
-                    <span className="text-[14px] font-normal text-[var(--text-muted)]">custom</span>{" "}
-                    <span className="text-[var(--text-muted)]">·</span>{" "}
-                    {counts.auto.toLocaleString()}{" "}
-                    <span className="text-[14px] font-normal text-[var(--text-muted)]">auto</span>
-                  </span>
-                )
-              }
-            />
-            <StatItem
-              label="Total clicks"
-              value={
-                isLoading ? (
-                  <Skeleton className="h-7 w-16" />
-                ) : totalClicks !== null ? (
-                  totalClicks.toLocaleString()
-                ) : (
-                  "—"
-                )
-              }
-            />
-          </dl>
-        </Card>
+            <div className="mt-3 text-[28px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-[var(--text-primary)]">
+              {isLoading ? (
+                <Skeleton className="h-7 w-16" />
+              ) : totalClicks !== null ? (
+                totalClicks.toLocaleString()
+              ) : (
+                "0"
+              )}
+            </div>
+            <p className="mt-2.5 text-[12px] text-[var(--text-muted)]">
+              {totalClicks !== null && counts.all > 0
+                ? `${Math.round(totalClicks / counts.all).toLocaleString()} avg per link`
+                : "Across all short links"}
+            </p>
+          </Card>
+        </div>
 
         {/* Recent links */}
         <Card className="overflow-hidden">
@@ -483,8 +339,13 @@ export function DashboardPage() {
             <div className="p-4 sm:p-6">
               <EmptyState
                 title="No links created yet"
-                description="Paste a long URL above to create an auto short link, or click Create link to set a custom alias."
-                action={<Button onClick={() => setCreateOpen(true)}>Create link</Button>}
+                description="Create your first short link with an auto-generated code or a custom alias."
+                action={
+                  <Button onClick={() => setCreateOpen(true)}>
+                    <IconPlus className="h-4 w-4" stroke={2} aria-hidden="true" />
+                    Create link
+                  </Button>
+                }
               />
             </div>
           ) : recentLinks.length === 0 ? (

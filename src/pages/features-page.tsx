@@ -347,9 +347,6 @@ export function FeaturesPage() {
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2.5">
-              <Button asChild variant="secondary">
-                <Link to="/">Try shortener</Link>
-              </Button>
               <Button asChild>
                 <Link to={isAuthenticated ? "/app/dashboard" : "/sign-up"}>
                   {isAuthenticated ? "Open dashboard" : "Get started"}

@@ -51,6 +51,7 @@ export async function getUserProfile(fallbackEmail?: string | null): Promise<Use
         provider: typeof record.provider === "string" ? record.provider : undefined,
         emailVerified: typeof record.emailVerified === "boolean" ? record.emailVerified : undefined,
         isPremium: typeof record.isPremium === "boolean" ? record.isPremium : undefined,
+        createdAt: typeof record.createdAt === "string" ? record.createdAt : undefined,
       };
     }
   }

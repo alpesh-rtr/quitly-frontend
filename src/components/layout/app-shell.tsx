@@ -1,15 +1,13 @@
 import { useState, type ReactNode } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 import {
   IconLayoutDashboard,
   IconLink,
-  IconLogout,
   IconMenu2,
   IconUser,
   IconX,
 } from "@tabler/icons-react";
 import { Logo } from "./logo";
-import { Separator } from "@/components/ui/separator";
 import { useAuth } from "@/features/auth/use-auth";
 import { cn } from "@/lib/utils";
 
@@ -20,28 +18,19 @@ interface AppShellProps {
   children: ReactNode;
 }
 
-const NAV_ITEMS = [
+const WORKSPACE_NAV_ITEMS = [
   { to: "/app/dashboard", label: "Dashboard", icon: IconLayoutDashboard },
   { to: "/app/links", label: "All links", icon: IconLink },
-  { to: "/app/profile", label: "Account", icon: IconUser },
+];
+
+const MOBILE_NAV_ITEMS = [
+  ...WORKSPACE_NAV_ITEMS,
+  { to: "/app/profile", label: "Profile", icon: IconUser },
 ];
 
 export function AppShell({ title, subtitle, primaryAction, children }: AppShellProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [signingOut, setSigningOut] = useState(false);
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
-
-  const handleSignOut = async () => {
-    if (signingOut) return;
-    setSigningOut(true);
-    try {
-      await logout();
-      navigate("/sign-in", { replace: true });
-    } finally {
-      setSigningOut(false);
-    }
-  };
+  const { user } = useAuth();
 
   const sidebarBody = (
     <div className="flex h-full flex-col">
@@ -59,7 +48,7 @@ export function AppShell({ title, subtitle, primaryAction, children }: AppShellP
       </div>
 
       <nav aria-label="Workspace navigation" className="flex-1 space-y-0.5 px-2.5 pt-1">
-        {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
+        {WORKSPACE_NAV_ITEMS.map(({ to, label, icon: Icon }) => (
           <NavLink
             key={to}
             to={to}
@@ -79,25 +68,31 @@ export function AppShell({ title, subtitle, primaryAction, children }: AppShellP
         ))}
       </nav>
 
-      <div className="border-t border-[var(--border)] p-3">
-        {user?.email && (
-          <div className="mb-2 px-2">
-            <p className="truncate text-[12px] font-medium text-[var(--text-primary)]">
-              {user.email}
-            </p>
-            <p className="text-[11px] text-[var(--text-muted)]">Personal workspace</p>
-          </div>
-        )}
-        <Separator className={user?.email ? "mb-2" : "hidden"} />
-        <button
-          type="button"
-          disabled={signingOut}
-          onClick={handleSignOut}
-          className="flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-[var(--radius-control)] px-2.5 text-[13px] font-medium text-[var(--text-secondary)] transition-colors duration-150 hover:bg-[var(--surface-subtle)] hover:text-[var(--text-primary)] disabled:opacity-50"
+      <div className="border-t border-[var(--border)] p-2.5">
+        <NavLink
+          to="/app/profile"
+          onClick={() => setMobileOpen(false)}
+          className={({ isActive }) =>
+            cn(
+              "flex items-center gap-2.5 rounded-[var(--radius-control)] px-2.5 py-2 transition-colors duration-150 ease-out",
+              isActive
+                ? "bg-[var(--surface-subtle)] text-[var(--text-primary)]"
+                : "text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)]/60 hover:text-[var(--text-primary)]"
+            )
+          }
         >
-          <IconLogout className="h-4 w-4 shrink-0" stroke={1.75} aria-hidden="true" />
-          <span>{signingOut ? "Signing out..." : "Sign out"}</span>
-        </button>
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--bg)] text-[var(--text-secondary)]">
+            <IconUser className="h-4 w-4" stroke={1.75} aria-hidden="true" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-[13px] font-medium leading-tight text-[var(--text-primary)]">
+              Profile
+            </p>
+            <p className="mt-0.5 truncate text-[11px] text-[var(--text-muted)]">
+              {user?.email || "Account details"}
+            </p>
+          </div>
+        </NavLink>
       </div>
     </div>
   );
@@ -175,7 +170,7 @@ export function AppShell({ title, subtitle, primaryAction, children }: AppShellP
         className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur-md lg:hidden"
       >
         <div className="mx-auto grid h-16 max-w-md grid-cols-3 px-2">
-          {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
+          {MOBILE_NAV_ITEMS.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}
