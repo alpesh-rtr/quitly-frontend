@@ -67,7 +67,7 @@ export function LinksTable({
   const { copy } = useCopy(1500);
 
   const counts = useMemo(() => {
-    const custom = links.filter((item) => Boolean(item.alias)).length;
+    const custom = links.filter((item) => item.isCustom).length;
     return {
       all: links.length,
       custom,
@@ -79,8 +79,8 @@ export function LinksTable({
     const query = search.trim().toLowerCase();
 
     const byTab = links.filter((item) => {
-      if (filter === "custom") return Boolean(item.alias);
-      if (filter === "generated") return !item.alias;
+      if (filter === "custom") return item.isCustom;
+      if (filter === "generated") return !item.isCustom;
       return true;
     });
 
@@ -158,7 +158,7 @@ export function LinksTable({
               id="links-sort"
               value={sort}
               onChange={(e) => setSort(e.target.value as SortKey)}
-              className="h-9 rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] text-[var(--text-primary)] shadow-[var(--shadow-subtle)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
+              className="h-9 cursor-pointer rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] text-[var(--text-primary)] shadow-[var(--shadow-subtle)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
             >
               <option value="newest">Newest</option>
               <option value="oldest">Oldest</option>
@@ -241,7 +241,11 @@ export function LinksTable({
                           >
                             {link.shortUrl}
                           </a>
-                          {link.alias && <Badge variant="accent">Custom</Badge>}
+                          {link.isCustom ? (
+                            <Badge variant="accent">Custom</Badge>
+                          ) : (
+                            <Badge variant="neutral">Auto</Badge>
+                          )}
                         </div>
                       </TableCell>
 
@@ -386,11 +390,9 @@ export function LinksTable({
                       >
                         {link.shortUrl}
                       </a>
-                      {link.alias && (
-                        <Badge variant="accent" className="mt-1.5">
-                          Custom
-                        </Badge>
-                      )}
+                      <Badge variant={link.isCustom ? "accent" : "neutral"} className="mt-1.5">
+                        {link.isCustom ? "Custom" : "Auto"}
+                      </Badge>
                     </div>
                     <CopyButton value={link.shortUrl} iconOnly />
                   </div>

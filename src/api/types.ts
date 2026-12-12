@@ -51,6 +51,7 @@ export interface ShortLink {
   shortUrl: string;
   originalUrl: string;
   alias: string | null;
+  isCustom: boolean;
   createdAt: string | null;
   clicks?: number;
 }

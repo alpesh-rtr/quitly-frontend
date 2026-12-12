@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import {
   IconLayoutDashboard,
   IconLink,
@@ -77,28 +77,6 @@ export function AppShell({ title, subtitle, primaryAction, children }: AppShellP
             <span>{label}</span>
           </NavLink>
         ))}
-
-        <div className="pt-5">
-          <p className="px-2 pb-1.5 text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-            Resources
-          </p>
-          <div className="space-y-0.5">
-            <Link
-              to="/features"
-              onClick={() => setMobileOpen(false)}
-              className="flex h-8 items-center rounded-[var(--radius-control)] px-3 text-[13px] text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-subtle)]/60 hover:text-[var(--text-primary)]"
-            >
-              Features
-            </Link>
-            <Link
-              to="/faqs"
-              onClick={() => setMobileOpen(false)}
-              className="flex h-8 items-center rounded-[var(--radius-control)] px-3 text-[13px] text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-subtle)]/60 hover:text-[var(--text-primary)]"
-            >
-              FAQs
-            </Link>
-          </div>
-        </div>
       </nav>
 
       <div className="border-t border-[var(--border)] p-3">
@@ -148,7 +126,7 @@ export function AppShell({ title, subtitle, primaryAction, children }: AppShellP
               type="button"
               onClick={() => setMobileOpen(false)}
               aria-label="Close navigation menu"
-              className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-control)] text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--text-primary)]"
+              className="absolute right-3 top-3 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[var(--radius-control)] text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--text-primary)]"
             >
               <IconX className="h-4 w-4" stroke={1.75} />
             </button>
@@ -166,7 +144,7 @@ export function AppShell({ title, subtitle, primaryAction, children }: AppShellP
                 type="button"
                 onClick={() => setMobileOpen(true)}
                 aria-label="Open navigation menu"
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] lg:hidden"
+                className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] lg:hidden"
               >
                 <IconMenu2 className="h-4 w-4" stroke={1.75} />
               </button>

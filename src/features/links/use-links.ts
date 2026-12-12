@@ -73,7 +73,7 @@ export function useDeleteLinkMutation() {
       if (previous) {
         queryClient.setQueryData<ShortLink[]>(
           key,
-          previous.filter((item) => item.id !== id)
+          previous.filter((item) => item.code !== id && item.id !== id)
         );
       }
 

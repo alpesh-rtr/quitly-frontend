@@ -41,7 +41,9 @@ export function LinkDetailsDialog({
                 <span className="text-[12px] font-medium text-[var(--text-secondary)]">
                   Short link
                 </span>
-                {link.alias && <Badge variant="accent">Custom alias</Badge>}
+                <Badge variant={link.isCustom ? "accent" : "neutral"}>
+                  {link.isCustom ? "Custom alias" : "Auto-generated"}
+                </Badge>
               </div>
               <div className="mt-2 flex items-center justify-between gap-2">
                 <a

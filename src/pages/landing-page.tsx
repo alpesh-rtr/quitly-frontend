@@ -162,10 +162,6 @@ export function LandingPage() {
         <section className="mx-auto max-w-[1120px] px-4 pb-16 pt-12 sm:px-6 sm:pb-24 sm:pt-20">
           <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10">
             <div>
-              <Badge variant="outline" className="px-2.5 py-1 text-[12px] text-[var(--text-secondary)]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
-                Short links and custom aliases
-              </Badge>
 
               <h1 className="mt-5 text-[40px] font-semibold leading-[1.06] tracking-[-0.03em] text-[var(--text-primary)] sm:text-[54px]">
                 Short links built for teams that ship.
@@ -527,35 +523,29 @@ export function LandingPage() {
         </section>
 
         {/* Final CTA */}
-        <section className="border-t border-[var(--border)] py-16 sm:py-20">
-          <div className="mx-auto flex max-w-[1120px] flex-col items-start justify-between gap-6 px-4 sm:flex-row sm:items-center sm:px-6">
-            <div>
-              <h2 className="text-[26px] font-semibold leading-[1.15] tracking-[-0.025em] sm:text-[32px]">
-                Ready to organize every link you share.
-              </h2>
-              <p className="mt-2 text-[15px] text-[var(--text-secondary)]">
-                {isAuthenticated
-                  ? "Jump back into your workspace to create and inspect short links."
-                  : "Create a free account to claim custom aliases and track clicks."}
-              </p>
-            </div>
+        {!isAuthenticated && (
+          <section className="border-t border-[var(--border)] py-16 sm:py-20">
+            <div className="mx-auto flex max-w-[1120px] flex-col items-start justify-between gap-6 px-4 sm:flex-row sm:items-center sm:px-6">
+              <div>
+                <h2 className="text-[26px] font-semibold leading-[1.15] tracking-[-0.025em] sm:text-[32px]">
+                  Ready to organize every link you share.
+                </h2>
+                <p className="mt-2 text-[15px] text-[var(--text-secondary)]">
+                  Create a free account to claim custom aliases and track clicks.
+                </p>
+              </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
-              <Button asChild variant="secondary" size="lg">
-                <Link to="/features">Compare features</Link>
-              </Button>
-              {isAuthenticated ? (
-                <Button asChild size="lg">
-                  <Link to="/app/dashboard">Open dashboard</Link>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <Button asChild variant="secondary" size="lg">
+                  <Link to="/features">Compare features</Link>
                 </Button>
-              ) : (
                 <Button asChild size="lg">
                   <Link to="/sign-up">Create free account</Link>
                 </Button>
-              )}
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
       </main>
 
       <MarketingFooter />

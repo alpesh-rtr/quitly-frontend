@@ -83,7 +83,7 @@ export function MarketingNavbar() {
           onClick={() => setMenuOpen((prev) => !prev)}
           aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
           aria-expanded={menuOpen}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] md:hidden"
+          className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] md:hidden"
         >
           {menuOpen ? (
             <IconX className="h-4 w-4" stroke={1.75} />

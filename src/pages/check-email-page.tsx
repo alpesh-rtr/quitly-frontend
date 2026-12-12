@@ -136,7 +136,7 @@ export function CheckEmailPage() {
                   type="button"
                   onClick={handleResend}
                   disabled={resending || cooldown > 0}
-                  className="font-medium tabular-nums text-[var(--accent)] hover:underline disabled:cursor-not-allowed disabled:text-[var(--text-muted)] disabled:no-underline"
+                  className="cursor-pointer font-medium tabular-nums text-[var(--accent)] hover:underline disabled:cursor-not-allowed disabled:text-[var(--text-muted)] disabled:no-underline"
                 >
                   {resending ? "Sending…" : cooldown > 0 ? `Resend in ${cooldown}s` : "Resend"}
                 </button>
