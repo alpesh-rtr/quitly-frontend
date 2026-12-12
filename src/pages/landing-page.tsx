@@ -138,6 +138,7 @@ export function LandingPage() {
     try {
       const result = await createPublicShortLink(normalizeUrlInput(values.url));
       setShortUrl(result.shortUrl);
+      reset({ url: "" });
     } catch (err) {
       const normalized = normalizeApiError(
         err,
