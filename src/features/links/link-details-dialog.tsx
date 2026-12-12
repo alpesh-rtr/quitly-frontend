@@ -90,11 +90,13 @@ export function LinkDetailsDialog({
               </div>
               {typeof link.clicks === "number" && (
                 <div>
-                  <dt className="text-[12px] text-[var(--text-secondary)]">Clicks</dt>
-                  <dd className="mt-1 font-mono font-medium text-[var(--text-primary)]">
-                    {link.clicks.toLocaleString()}
-                  </dd>
-                </div>
+                <dt className="text-[12px] text-[var(--text-secondary)]">
+                  Total clicks
+                </dt>
+                <dd className="mt-1 font-mono text-lg font-semibold text-[var(--text-primary)]">
+                  {(link.clicks ?? 0).toLocaleString()}
+                </dd>
+              </div>
               )}
             </dl>
 
