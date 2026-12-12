@@ -65,10 +65,7 @@ export function LinksTable({
   const [filter, setFilter] = useState<FilterKey>("all");
   const { copy } = useCopy(1500);
 
-  const showClicksColumn = useMemo(
-    () => links.some((item) => typeof item.clicks === "number"),
-    [links]
-  );
+  const showClicksColumn = true;
 
   const counts = useMemo(() => {
     const custom = links.filter((item) => Boolean(item.alias)).length;
@@ -277,9 +274,9 @@ export function LinksTable({
                       </TableCell>
 
                       {showClicksColumn && (
-                        <TableCell className="whitespace-nowrap font-mono text-[13px] text-[var(--text-primary)]">
-                          {typeof link.clicks === "number" ? link.clicks.toLocaleString() : "—"}
-                        </TableCell>
+                       <TableCell className="whitespace-nowrap font-mono text-[13px] text-[var(--text-primary)]">
+                       {(link.clicks ?? 0).toLocaleString()}
+                     </TableCell>
                       )}
 
                       <TableCell className="whitespace-nowrap text-[13px] text-[var(--text-secondary)]">
@@ -417,10 +414,9 @@ export function LinksTable({
 
                   <div className="mt-3 flex items-center justify-between border-t border-[var(--border)] pt-3">
                     <div className="flex items-center gap-3 text-[12px] text-[var(--text-secondary)]">
-                      <span>{formatShortDate(link.createdAt)}</span>
-                      {typeof link.clicks === "number" && (
-                        <span className="font-mono">{link.clicks.toLocaleString()} clicks</span>
-                      )}
+                    <span className="font-mono">
+                      {(link.clicks ?? 0).toLocaleString()} clicks
+                    </span>
                     </div>
 
                     <div className="flex items-center gap-1">
