@@ -5,7 +5,6 @@ import {
   IconExternalLink,
   IconLink,
   IconPlus,
-  IconTag,
 } from "@tabler/icons-react";
 import type { ShortLink } from "@/api/types";
 import { getErrorMessage } from "@/api/errors";
@@ -199,8 +198,25 @@ export function DashboardPage() {
       }
     >
       <div className="space-y-6">
+        {/* Main feature: Create link CTA card */}
+        <Card className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center sm:p-6">
+          <div className="min-w-0">
+            <h2 className="text-[16px] font-semibold tracking-[-0.015em] text-[var(--text-primary)]">
+              Create a short link
+            </h2>
+            <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
+              Generate an automatic short code or claim a custom alias in seconds.
+            </p>
+          </div>
+
+          <Button size="lg" onClick={() => setCreateOpen(true)} className="shrink-0">
+            <IconPlus className="h-4 w-4" stroke={2} aria-hidden="true" />
+            <span>Create link</span>
+          </Button>
+        </Card>
+
         {/* Top summary cards */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Card className="flex flex-col justify-between p-5">
             <div className="flex items-center justify-between gap-2">
               <p className="text-[12px] font-medium text-[var(--text-secondary)]">Total links</p>
@@ -210,33 +226,6 @@ export function DashboardPage() {
               {isLoading ? <Skeleton className="h-7 w-14" /> : counts.all.toLocaleString()}
             </div>
             <p className="mt-2.5 text-[12px] text-[var(--text-muted)]">Saved in workspace</p>
-          </Card>
-
-          <Card className="flex flex-col justify-between p-5">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-[12px] font-medium text-[var(--text-secondary)]">Link types</p>
-              <IconTag className="h-4 w-4 text-[var(--text-muted)]" stroke={1.75} aria-hidden="true" />
-            </div>
-            {isLoading ? (
-              <div className="mt-3">
-                <Skeleton className="h-7 w-28" />
-              </div>
-            ) : (
-              <div className="mt-3 grid grid-cols-2 divide-x divide-[var(--border)]">
-                <div className="pr-3">
-                  <span className="block text-[28px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-[var(--text-primary)]">
-                    {counts.custom.toLocaleString()}
-                  </span>
-                  <span className="mt-2 block text-[12px] text-[var(--text-muted)]">Custom</span>
-                </div>
-                <div className="pl-4">
-                  <span className="block text-[28px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-[var(--text-primary)]">
-                    {counts.auto.toLocaleString()}
-                  </span>
-                  <span className="mt-2 block text-[12px] text-[var(--text-muted)]">Auto</span>
-                </div>
-              </div>
-            )}
           </Card>
 
           <Card className="flex flex-col justify-between p-5">
