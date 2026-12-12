@@ -447,43 +447,9 @@ export function LandingPage() {
                 </div>
               </Card>
 
-              <Card className="flex flex-col justify-between p-6">
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-[17px] font-semibold tracking-[-0.015em]">
-                      Direct HTTP redirects
-                    </h3>
-                    <Badge variant="success">302</Badge>
-                  </div>
-                  <p className="mt-2 text-[14px] leading-relaxed text-[var(--text-secondary)]">
-                    Requests resolve straight to the destination URL without ad banners, countdowns,
-                    or extra hops.
-                  </p>
-                </div>
 
-                <div className="mt-6 rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--bg)] px-3 py-2 font-mono text-[12px] text-[var(--text-secondary)]">
-                  GET /{`{code}`} → 302 Location: https://...
-                </div>
-              </Card>
 
-              <Card className="flex flex-col justify-between p-6">
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-[17px] font-semibold tracking-[-0.015em]">
-                      Verified session security
-                    </h3>
-                    <Badge variant="outline">Auth</Badge>
-                  </div>
-                  <p className="mt-2 text-[14px] leading-relaxed text-[var(--text-secondary)]">
-                    Email verification, Google OAuth, password recovery, and HttpOnly refresh
-                    cookies protect every workspace.
-                  </p>
-                </div>
 
-                <div className="mt-6 rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--bg)] px-3 py-2 font-mono text-[12px] text-[var(--text-secondary)]">
-                  In-memory access token · HttpOnly refresh
-                </div>
-              </Card>
             </div>
           </div>
         </section>

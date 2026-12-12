@@ -1,12 +1,21 @@
 import { Link } from "react-router-dom";
 import { Logo } from "./logo";
+import { useAuth } from "@/features/auth/use-auth";
 import { SHORT_DOMAIN_HOST } from "@/lib/env";
+import { cn } from "@/lib/utils";
 
 export function MarketingFooter() {
+  const { isAuthenticated } = useAuth();
+
   return (
     <footer className="border-t border-[var(--border)] bg-[var(--surface)]">
       <div className="mx-auto max-w-[1120px] px-4 py-12 sm:px-6 sm:py-16">
-        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
+        <div
+          className={cn(
+            "grid grid-cols-1 gap-10 sm:grid-cols-2",
+            isAuthenticated ? "lg:grid-cols-[2fr_1fr_1fr]" : "lg:grid-cols-[2fr_1fr_1fr_1fr]"
+          )}
+        >
           <div>
             <Logo to="/" imgClassName="h-6" />
             <p className="mt-3 max-w-xs text-[13px] leading-relaxed text-[var(--text-secondary)]">
@@ -75,40 +84,37 @@ export function MarketingFooter() {
             </ul>
           </div>
 
-          <div>
-            <h3 className="text-[12px] font-semibold text-[var(--text-primary)]">Access</h3>
-            <ul className="mt-3 space-y-2.5 text-[13px]">
-              <li>
-                <Link
-                  to="/sign-in"
-                  className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
-                >
-                  Sign in
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/sign-up"
-                  className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
-                >
-                  Create account
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/forgot-password"
-                  className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
-                >
-                  Reset password
-                </Link>
-              </li>
-            </ul>
-          </div>
-        </div>
-
-        <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-[var(--border)] pt-6 text-[12px] text-[var(--text-muted)] sm:flex-row sm:items-center">
-          <p>© {new Date().getFullYear()} Quitly. All rights reserved.</p>
-          <p className="font-mono">GET /&#123;code&#125; → 302</p>
+          {!isAuthenticated && (
+            <div>
+              <h3 className="text-[12px] font-semibold text-[var(--text-primary)]">Access</h3>
+              <ul className="mt-3 space-y-2.5 text-[13px]">
+                <li>
+                  <Link
+                    to="/sign-in"
+                    className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+                  >
+                    Sign in
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/sign-up"
+                    className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+                  >
+                    Create account
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/forgot-password"
+                    className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+                  >
+                    Reset password
+                  </Link>
+                </li>
+              </ul>
+            </div>
+          )}
         </div>
       </div>
     </footer>

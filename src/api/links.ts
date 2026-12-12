@@ -50,6 +50,11 @@ interface RawLinkItem {
   generation_type?: string | null;
   kind?: string | null;
   source?: string | null;
+  isCustomUrl?: boolean | string | null;
+  is_custom_url?: boolean | string | null;
+  customUrl?: boolean | string | null;
+  isVanity?: boolean | string | null;
+  vanity?: boolean | string | null;
   originalUrl?: string;
   originalURL?: string;
   original_url?: string;
@@ -130,6 +135,9 @@ function resolveExplicitCustomFlag(item: RawLinkItem): boolean | null {
     item.isCustom,
     item.custom,
     item.is_custom,
+    item.isCustomUrl,
+    item.is_custom_url,
+    typeof item.customUrl === "boolean" ? item.customUrl : undefined,
     item.isCustomAlias,
     item.is_custom_alias,
     item.isAlias,
@@ -138,6 +146,8 @@ function resolveExplicitCustomFlag(item: RawLinkItem): boolean | null {
     item.has_custom_alias,
     item.hasAlias,
     item.has_alias,
+    item.isVanity,
+    typeof item.vanity === "boolean" ? item.vanity : undefined,
     typeof item.customAlias === "boolean" ? item.customAlias : undefined,
     typeof item.custom_alias === "boolean" ? item.custom_alias : undefined,
     typeof item.alias === "boolean" ? item.alias : undefined,
@@ -217,6 +227,53 @@ function extractRows(payload: unknown): RawLinkItem[] {
   return match as RawLinkItem[];
 }
 
+function isLikelyAutoCode(code: string): boolean {
+  const trimmed = code.trim();
+  if (!trimmed) return false;
+
+  // UUIDs or long random tokens (e.g. NanoID)
+  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(trimmed)) {
+    return true;
+  }
+  if (trimmed.length >= 16 && !/^[a-z]+(-[a-z]+)+$/i.test(trimmed)) {
+    return true;
+  }
+
+  // Hyphens or underscores in human-length slugs indicate custom aliases
+  if (/[-_]/.test(trimmed)) {
+    return false;
+  }
+
+  // All-lowercase words (e.g. "docs", "launch"), unless 5+ consecutive consonants
+  if (/^[a-z]+$/.test(trimmed)) {
+    return trimmed.length >= 6 && /[bcdfghjklmnpqrstvwxyz]{5,}/.test(trimmed);
+  }
+
+  // All-uppercase words ("DOCS"), all-digits ("2026"), TitleCase/CamelCase ("MyDocs")
+  if (/^[A-Z]+$/.test(trimmed) || /^[0-9]+$/.test(trimmed)) {
+    return false;
+  }
+  if (/^[A-Z][a-z]+([A-Z][a-z]+)*$/.test(trimmed)) {
+    return false;
+  }
+
+  // Readable word + trailing digits (e.g. "launch2026", "test1", "v2")
+  if (/^[a-z]{2,}[0-9]{1,4}$/.test(trimmed) || /^[A-Z]{2,}[0-9]{1,4}$/.test(trimmed) || /^v[0-9]{1,3}$/i.test(trimmed)) {
+    return false;
+  }
+
+  // Random Base62 / mixed-case / interleaved alphanumeric codes of length >= 5 (e.g. "x9k4p", "aB3x9K")
+  const hasLower = /[a-z]/.test(trimmed);
+  const hasUpper = /[A-Z]/.test(trimmed);
+  const hasDigit = /[0-9]/.test(trimmed);
+
+  if (trimmed.length >= 5 && ((hasLower && hasUpper) || (hasDigit && (hasLower || hasUpper)))) {
+    return true;
+  }
+
+  return false;
+}
+
 function normalizeLink(
   item: RawLinkItem,
   index: number,
@@ -251,7 +308,8 @@ function normalizeLink(
   const isCustom =
     explicitFlag !== null
       ? explicitFlag
-      : aliasCandidate !== "" || (code !== "" && rememberedCustomCodes.has(code));
+      : aliasCandidate !== "" ||
+        (code !== "" && (rememberedCustomCodes.has(code) || !isLikelyAutoCode(code)));
 
   const alias = isCustom ? aliasCandidate || code || null : null;
 
