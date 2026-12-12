@@ -90,13 +90,11 @@ function normalizeLink(item: RawLinkItem, index: number): ShortLink {
   };
 }
 
-export async function getAllLinks(email: string): Promise<ShortLink[]> {
-  const response = await apiClient.get("/get-all-links", {
-    params: { email },
-  });
+export async function getAllLinks(): Promise<ShortLink[]> {
+  const response = await apiClient.get("/get-all-links");
+
   return extractRows(response.data).map(normalizeLink);
 }
-
 export async function createPublicShortLink(url: string): Promise<CreateLinkResult> {
   const response = await apiClient.post("/url/shorten", {
     url: url.trim(),
