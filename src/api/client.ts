@@ -92,13 +92,19 @@ function extractTokenFromRefresh(payload: unknown): string | null {
   );
 }
 
-async function handleUnauthorized(originalRequest: RetryableRequestConfig | undefined) {
+
+async function handleUnauthorized(
+  originalRequest: RetryableRequestConfig | undefined,
+  originalError?: AxiosError
+) {
   const requestUrl = originalRequest?.url ?? "";
 
-  if (!originalRequest || originalRequest._retry || isPublicAuthPath(requestUrl)) {
-    return Promise.reject(
-      new AxiosError("Unauthorized", "ERR_UNAUTHORIZED", originalRequest)
-    );
+  if (
+    !originalRequest ||
+    originalRequest._retry ||
+    isPublicAuthPath(requestUrl)
+  ) {
+    return Promise.reject(originalError);
   }
 
   originalRequest._retry = true;
@@ -131,6 +137,7 @@ async function handleUnauthorized(originalRequest: RetryableRequestConfig | unde
   }
 }
 
+
 apiClient.interceptors.response.use(
   async (response) => {
     // If Spring Security redirected an unauthenticated API request to an HTML login page,
@@ -147,6 +154,5 @@ apiClient.interceptors.response.use(
       return Promise.reject(error);
     }
 
-    return handleUnauthorized(originalRequest);
-  }
+    return handleUnauthorized(originalRequest, error);  }
 );
