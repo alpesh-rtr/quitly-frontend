@@ -1,32 +1,40 @@
-
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { IconExternalLink } from "@tabler/icons-react";
+
 import {
   createPublicShortLink,
   createShortLink,
 } from "@/api/links";
 import { normalizeApiError } from "@/api/errors";
+
 import { MarketingNavbar } from "@/components/layout/marketing-navbar";
 import { MarketingFooter } from "@/components/layout/marketing-footer";
+
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { CopyButton } from "@/components/ui/copy-button";
 import { Input } from "@/components/ui/input";
+
 import { useAuth } from "@/features/auth/use-auth";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 import { SHORT_DOMAIN_HOST } from "@/lib/env";
 import { normalizeUrlInput } from "@/lib/utils";
+
+/* -------------------------------------------------------------------------- */
+/* Validation                                                                 */
+/* -------------------------------------------------------------------------- */
 
 const publicShortenSchema = z.object({
   url: z
@@ -37,6 +45,7 @@ const publicShortenSchema = z.object({
       (val) => {
         try {
           const parsed = new URL(normalizeUrlInput(val));
+
           return (
             parsed.protocol === "http:" ||
             parsed.protocol === "https:"
@@ -63,6 +72,10 @@ const publicShortenSchema = z.object({
 });
 
 type PublicShortenValues = z.infer<typeof publicShortenSchema>;
+
+/* -------------------------------------------------------------------------- */
+/* Static Data                                                                */
+/* -------------------------------------------------------------------------- */
 
 const PREVIEW_LINKS = [
   {
@@ -136,6 +149,10 @@ const CORE_FAQS = [
   },
 ];
 
+/* -------------------------------------------------------------------------- */
+/* Landing Page                                                               */
+/* -------------------------------------------------------------------------- */
+
 export function LandingPage() {
   useDocumentTitle("Quitly — Short links & workspace management");
 
@@ -156,6 +173,10 @@ export function LandingPage() {
       alias: "",
     },
   });
+
+  /* ------------------------------------------------------------------------ */
+  /* Shortening Logic                                                         */
+  /* ------------------------------------------------------------------------ */
 
   const onSubmit = async (values: PublicShortenValues) => {
     setServerError(null);
@@ -204,6 +225,10 @@ export function LandingPage() {
     });
   };
 
+  /* ------------------------------------------------------------------------ */
+  /* UI                                                                       */
+  /* ------------------------------------------------------------------------ */
+
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text-primary)]">
       <MarketingNavbar />
@@ -225,9 +250,9 @@ export function LandingPage() {
               {/* Shorten box */}
               <Card className="mt-8 p-3 sm:p-4">
                 <form onSubmit={handleSubmit(onSubmit)} noValidate>
-                  {/* Destination URL */}
-                  <div className="flex flex-col gap-2.5 sm:flex-row">
-                    <div className="min-w-0 flex-1">
+                  <div className="space-y-3">
+                    {/* Destination URL */}
+                    <div>
                       <label
                         htmlFor="hero-url-input"
                         className="sr-only"
@@ -243,80 +268,80 @@ export function LandingPage() {
                         spellCheck={false}
                         placeholder="https://example.com/your-long-url"
                         error={Boolean(errors.url)}
-                        className="h-10"
+                        className="h-10 w-full"
                         {...register("url")}
                       />
+
+                      {errors.url && (
+                        <p
+                          role="alert"
+                          className="mt-1.5 text-[13px] text-[var(--danger)]"
+                        >
+                          {errors.url.message}
+                        </p>
+                      )}
                     </div>
 
+                    {/* Custom alias - authenticated users only */}
+                    {isAuthenticated && (
+                      <div>
+                        <div className="mb-1.5 flex items-center justify-between">
+                          <label
+                            htmlFor="hero-alias-input"
+                            className="text-[13px] font-medium text-[var(--text-primary)]"
+                          >
+                            Custom alias
+                          </label>
+
+                          <span className="text-[11px] text-[var(--text-muted)]">
+                            Optional
+                          </span>
+                        </div>
+
+                        <div className="flex w-full items-center overflow-hidden rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--bg)]">
+                          <span className="shrink-0 border-r border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-2.5 font-mono text-[12px] text-[var(--text-secondary)]">
+                            {SHORT_DOMAIN_HOST}/
+                          </span>
+
+                          <Input
+                            id="hero-alias-input"
+                            type="text"
+                            autoComplete="off"
+                            spellCheck={false}
+                            placeholder="my-custom-link"
+                            maxLength={50}
+                            error={Boolean(errors.alias)}
+                            className="h-10 min-w-0 flex-1 border-0 shadow-none focus-visible:ring-0"
+                            {...register("alias")}
+                          />
+                        </div>
+
+                        {errors.alias && (
+                          <p
+                            role="alert"
+                            className="mt-1.5 text-[12px] text-[var(--danger)]"
+                          >
+                            {errors.alias.message}
+                          </p>
+                        )}
+
+                        <p className="mt-1.5 text-[11px] text-[var(--text-muted)]">
+                          Choose a memorable path for your short link.
+                        </p>
+                      </div>
+                    )}
+
+                    {/* Shorten button */}
                     <Button
                       type="submit"
                       size="lg"
                       loading={isSubmitting}
                       disabled={isSubmitting}
-                      className="shrink-0"
+                      className="w-full"
                     >
                       {isSubmitting ? "Shortening..." : "Shorten link"}
                     </Button>
                   </div>
-
-                  {/* Custom alias - authenticated users only */}
-                  {isAuthenticated && (
-                    <div className="mt-3">
-                      <div className="mb-1.5 flex items-center justify-between">
-                        <label
-                          htmlFor="hero-alias-input"
-                          className="text-[13px] font-medium text-[var(--text-primary)]"
-                        >
-                          Custom alias
-                        </label>
-
-                        <span className="text-[11px] text-[var(--text-muted)]">
-                          Optional
-                        </span>
-                      </div>
-
-                      <div className="flex items-center overflow-hidden rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--bg)]">
-                        <span className="shrink-0 border-r border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-2.5 font-mono text-[12px] text-[var(--text-secondary)]">
-                          {SHORT_DOMAIN_HOST}/
-                        </span>
-
-                        <Input
-                          id="hero-alias-input"
-                          type="text"
-                          autoComplete="off"
-                          spellCheck={false}
-                          placeholder="my-custom-link"
-                          maxLength={50}
-                          error={Boolean(errors.alias)}
-                          className="h-10 border-0 shadow-none focus-visible:ring-0"
-                          {...register("alias")}
-                        />
-                      </div>
-
-                      {errors.alias && (
-                        <p
-                          role="alert"
-                          className="mt-1.5 text-[12px] text-[var(--danger)]"
-                        >
-                          {errors.alias.message}
-                        </p>
-                      )}
-
-                      <p className="mt-1.5 text-[11px] text-[var(--text-muted)]">
-                        Choose a memorable path for your short link.
-                      </p>
-                    </div>
-                  )}
-
-                  {/* URL validation error */}
-                  {errors.url && (
-                    <p
-                      role="alert"
-                      className="mt-2.5 text-[13px] text-[var(--danger)]"
-                    >
-                      {errors.url.message}
-                    </p>
-                  )}
 
                   {/* Server error */}
                   {serverError && (
@@ -630,14 +655,22 @@ export function LandingPage() {
                   Quick answers on link limits, custom aliases, redirects, and account sessions.
                 </p>
 
-                <Button asChild variant="secondary" size="sm" className="mt-5">
+                <Button
+                  asChild
+                  variant="secondary"
+                  size="sm"
+                  className="mt-5"
+                >
                   <Link to="/faqs">View all FAQs</Link>
                 </Button>
               </div>
 
               <Accordion type="single" defaultValue="account-required">
                 {CORE_FAQS.map((item) => (
-                  <AccordionItem key={item.id} value={item.id}>
+                  <AccordionItem
+                    key={item.id}
+                    value={item.id}
+                  >
                     <AccordionTrigger>
                       {item.question}
                     </AccordionTrigger>
@@ -653,6 +686,7 @@ export function LandingPage() {
         </section>
       </main>
 
+      {/* Footer */}
       <MarketingFooter />
     </div>
   );
