@@ -1,10 +1,14 @@
+
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { IconExternalLink } from "@tabler/icons-react";
-import { createPublicShortLink } from "@/api/links";
+import {
+  createPublicShortLink,
+  createShortLink,
+} from "@/api/links";
 import { normalizeApiError } from "@/api/errors";
 import { MarketingNavbar } from "@/components/layout/marketing-navbar";
 import { MarketingFooter } from "@/components/layout/marketing-footer";
@@ -33,13 +37,29 @@ const publicShortenSchema = z.object({
       (val) => {
         try {
           const parsed = new URL(normalizeUrlInput(val));
-          return parsed.protocol === "http:" || parsed.protocol === "https:";
+          return (
+            parsed.protocol === "http:" ||
+            parsed.protocol === "https:"
+          );
         } catch {
           return false;
         }
       },
-      { message: "Enter a valid URL starting with http:// or https://." }
+      {
+        message:
+          "Enter a valid URL starting with http:// or https://.",
+      }
     ),
+
+  alias: z
+    .string()
+    .trim()
+    .max(50, "Alias cannot exceed 50 characters.")
+    .regex(
+      /^[a-zA-Z0-9_-]*$/,
+      "Use only letters, numbers, hyphens, and underscores."
+    )
+    .optional(),
 });
 
 type PublicShortenValues = z.infer<typeof publicShortenSchema>;
@@ -118,7 +138,9 @@ const CORE_FAQS = [
 
 export function LandingPage() {
   useDocumentTitle("Quitly — Short links & workspace management");
+
   const { isAuthenticated } = useAuth();
+
   const [shortUrl, setShortUrl] = useState<string | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -129,21 +151,45 @@ export function LandingPage() {
     formState: { errors, isSubmitting },
   } = useForm<PublicShortenValues>({
     resolver: zodResolver(publicShortenSchema),
-    defaultValues: { url: "" },
+    defaultValues: {
+      url: "",
+      alias: "",
+    },
   });
 
   const onSubmit = async (values: PublicShortenValues) => {
     setServerError(null);
     setShortUrl(null);
+
     try {
-      const result = await createPublicShortLink(normalizeUrlInput(values.url));
+      const url = normalizeUrlInput(values.url);
+      const alias = values.alias?.trim();
+
+      let result;
+
+      if (isAuthenticated && alias) {
+        // Authenticated user creating a custom alias.
+        result = await createShortLink({
+          url,
+          alias,
+        });
+      } else {
+        // Public shortening or authenticated user without an alias.
+        result = await createPublicShortLink(url);
+      }
+
       setShortUrl(result.shortUrl);
-      reset({ url: "" });
+
+      reset({
+        url: "",
+        alias: "",
+      });
     } catch (err) {
       const normalized = normalizeApiError(
         err,
         "We could not shorten this URL. Check the link and try again."
       );
+
       setServerError(normalized.message);
     }
   };
@@ -151,7 +197,11 @@ export function LandingPage() {
   const handleReset = () => {
     setShortUrl(null);
     setServerError(null);
-    reset({ url: "" });
+
+    reset({
+      url: "",
+      alias: "",
+    });
   };
 
   return (
@@ -163,7 +213,6 @@ export function LandingPage() {
         <section className="mx-auto max-w-[1120px] px-4 pb-16 pt-12 sm:px-6 sm:pb-24 sm:pt-20">
           <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10">
             <div>
-
               <h1 className="mt-5 text-[40px] font-semibold leading-[1.06] tracking-[-0.03em] text-[var(--text-primary)] sm:text-[54px]">
                 Short links built for teams that ship.
               </h1>
@@ -176,11 +225,16 @@ export function LandingPage() {
               {/* Shorten box */}
               <Card className="mt-8 p-3 sm:p-4">
                 <form onSubmit={handleSubmit(onSubmit)} noValidate>
+                  {/* Destination URL */}
                   <div className="flex flex-col gap-2.5 sm:flex-row">
                     <div className="min-w-0 flex-1">
-                      <label htmlFor="hero-url-input" className="sr-only">
+                      <label
+                        htmlFor="hero-url-input"
+                        className="sr-only"
+                      >
                         Paste a long URL
                       </label>
+
                       <Input
                         id="hero-url-input"
                         type="url"
@@ -198,18 +252,73 @@ export function LandingPage() {
                       type="submit"
                       size="lg"
                       loading={isSubmitting}
+                      disabled={isSubmitting}
                       className="shrink-0"
                     >
                       {isSubmitting ? "Shortening..." : "Shorten link"}
                     </Button>
                   </div>
 
+                  {/* Custom alias - authenticated users only */}
+                  {isAuthenticated && (
+                    <div className="mt-3">
+                      <div className="mb-1.5 flex items-center justify-between">
+                        <label
+                          htmlFor="hero-alias-input"
+                          className="text-[13px] font-medium text-[var(--text-primary)]"
+                        >
+                          Custom alias
+                        </label>
+
+                        <span className="text-[11px] text-[var(--text-muted)]">
+                          Optional
+                        </span>
+                      </div>
+
+                      <div className="flex items-center overflow-hidden rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--bg)]">
+                        <span className="shrink-0 border-r border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-2.5 font-mono text-[12px] text-[var(--text-secondary)]">
+                          {SHORT_DOMAIN_HOST}/
+                        </span>
+
+                        <Input
+                          id="hero-alias-input"
+                          type="text"
+                          autoComplete="off"
+                          spellCheck={false}
+                          placeholder="my-custom-link"
+                          maxLength={50}
+                          error={Boolean(errors.alias)}
+                          className="h-10 border-0 shadow-none focus-visible:ring-0"
+                          {...register("alias")}
+                        />
+                      </div>
+
+                      {errors.alias && (
+                        <p
+                          role="alert"
+                          className="mt-1.5 text-[12px] text-[var(--danger)]"
+                        >
+                          {errors.alias.message}
+                        </p>
+                      )}
+
+                      <p className="mt-1.5 text-[11px] text-[var(--text-muted)]">
+                        Choose a memorable path for your short link.
+                      </p>
+                    </div>
+                  )}
+
+                  {/* URL validation error */}
                   {errors.url && (
-                    <p role="alert" className="mt-2.5 text-[13px] text-[var(--danger)]">
+                    <p
+                      role="alert"
+                      className="mt-2.5 text-[13px] text-[var(--danger)]"
+                    >
                       {errors.url.message}
                     </p>
                   )}
 
+                  {/* Server error */}
                   {serverError && (
                     <p
                       role="alert"
@@ -220,6 +329,7 @@ export function LandingPage() {
                   )}
                 </form>
 
+                {/* Generated link */}
                 {shortUrl && (
                   <div
                     aria-live="polite"
@@ -229,6 +339,7 @@ export function LandingPage() {
                       <p className="text-[11px] font-medium text-[var(--text-muted)]">
                         Ready to share
                       </p>
+
                       <a
                         href={shortUrl}
                         target="_blank"
@@ -240,14 +351,33 @@ export function LandingPage() {
                     </div>
 
                     <div className="flex shrink-0 flex-wrap items-center gap-1.5">
-                      <CopyButton value={shortUrl} label="Copy" size="sm" />
+                      <CopyButton
+                        value={shortUrl}
+                        label="Copy"
+                        size="sm"
+                      />
+
                       <Button asChild variant="secondary" size="sm">
-                        <a href={shortUrl} target="_blank" rel="noopener noreferrer">
+                        <a
+                          href={shortUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
                           Open
-                          <IconExternalLink className="h-3.5 w-3.5" stroke={1.75} aria-hidden="true" />
+                          <IconExternalLink
+                            className="h-3.5 w-3.5"
+                            stroke={1.75}
+                            aria-hidden="true"
+                          />
                         </a>
                       </Button>
-                      <Button type="button" variant="ghost" size="sm" onClick={handleReset}>
+
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={handleReset}
+                      >
                         Reset
                       </Button>
                     </div>
@@ -283,8 +413,10 @@ export function LandingPage() {
                   <span className="font-mono text-[12px] font-medium text-[var(--text-primary)]">
                     {SHORT_DOMAIN_HOST}
                   </span>
+
                   <Badge variant="success">Live</Badge>
                 </div>
+
                 <span className="text-[11px] font-medium text-[var(--text-muted)]">
                   Workspace preview
                 </span>
@@ -301,8 +433,12 @@ export function LandingPage() {
                         <span className="truncate font-mono text-[13px] font-medium text-[var(--text-primary)]">
                           {item.short}
                         </span>
-                        {item.custom && <Badge variant="accent">Custom</Badge>}
+
+                        {item.custom && (
+                          <Badge variant="accent">Custom</Badge>
+                        )}
                       </div>
+
                       <p className="mt-0.5 truncate font-mono text-[12px] text-[var(--text-muted)]">
                         {item.destination}
                       </p>
@@ -312,7 +448,10 @@ export function LandingPage() {
                       <span className="font-mono text-[13px] font-medium tabular-nums text-[var(--text-primary)]">
                         {item.clicks}
                       </span>
-                      <p className="text-[11px] text-[var(--text-muted)]">clicks</p>
+
+                      <p className="text-[11px] text-[var(--text-muted)]">
+                        clicks
+                      </p>
                     </div>
                   </div>
                 ))}
@@ -320,6 +459,7 @@ export function LandingPage() {
 
               <div className="flex items-center justify-between border-t border-[var(--border)] bg-[var(--bg)] px-4 py-2.5 text-[12px] text-[var(--text-secondary)]">
                 <span>Search by code, alias, or destination</span>
+
                 <Link
                   to={isAuthenticated ? "/app/links" : "/features"}
                   className="font-medium text-[var(--text-primary)] hover:underline"
@@ -342,10 +482,12 @@ export function LandingPage() {
                 <p className="text-[12px] font-medium uppercase tracking-wider text-[var(--text-secondary)]">
                   Workflow
                 </p>
+
                 <h2 className="mt-2 text-[28px] font-semibold leading-[1.15] tracking-[-0.025em] sm:text-[34px]">
                   Three steps from paste to redirect.
                 </h2>
               </div>
+
               <Button asChild variant="secondary" size="sm">
                 <Link to="/features">Explore all features</Link>
               </Button>
@@ -353,14 +495,19 @@ export function LandingPage() {
 
             <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-3">
               {WORKFLOW_STEPS.map((item) => (
-                <Card key={item.step} className="flex flex-col justify-between bg-[var(--bg)] p-6">
+                <Card
+                  key={item.step}
+                  className="flex flex-col justify-between bg-[var(--bg)] p-6"
+                >
                   <div>
                     <span className="font-mono text-[12px] font-medium text-[var(--accent)]">
                       {item.step}
                     </span>
+
                     <h3 className="mt-3 text-[17px] font-semibold tracking-[-0.015em]">
                       {item.title}
                     </h3>
+
                     <p className="mt-2 text-[14px] leading-relaxed text-[var(--text-secondary)]">
                       {item.description}
                     </p>
@@ -384,9 +531,11 @@ export function LandingPage() {
               <p className="text-[12px] font-medium uppercase tracking-wider text-[var(--text-secondary)]">
                 Capabilities
               </p>
+
               <h2 className="mt-2 text-[28px] font-semibold leading-[1.15] tracking-[-0.025em] sm:text-[34px]">
                 Built for speed, clarity, and control.
               </h2>
+
               <p className="mt-3 text-[15px] leading-relaxed text-[var(--text-secondary)]">
                 Start anonymously on the home page, then scale into a signed-in workspace with
                 custom slugs, filtering, and link inspection.
@@ -394,14 +543,17 @@ export function LandingPage() {
             </div>
 
             <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2">
+              {/* Custom aliases */}
               <Card className="flex flex-col justify-between p-6">
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <h3 className="text-[17px] font-semibold tracking-[-0.015em]">
                       Custom aliases
                     </h3>
+
                     <Badge variant="accent">Account</Badge>
                   </div>
+
                   <p className="mt-2 text-[14px] leading-relaxed text-[var(--text-secondary)]">
                     Claim memorable paths for campaigns, docs, and product launches with built-in
                     conflict detection.
@@ -412,20 +564,24 @@ export function LandingPage() {
                   <span className="border-r border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-2 font-mono text-[12px] text-[var(--text-secondary)]">
                     {SHORT_DOMAIN_HOST}/
                   </span>
+
                   <span className="px-3 py-2 font-mono text-[13px] font-medium text-[var(--text-primary)]">
                     spring-launch
                   </span>
                 </div>
               </Card>
 
+              {/* Searchable links */}
               <Card className="flex flex-col justify-between p-6">
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <h3 className="text-[17px] font-semibold tracking-[-0.015em]">
                       Searchable link index
                     </h3>
+
                     <Badge variant="neutral">Workspace</Badge>
                   </div>
+
                   <p className="mt-2 text-[14px] leading-relaxed text-[var(--text-secondary)]">
                     Filter by custom or auto-generated codes, sort by date or destination, and copy
                     any link in one click.
@@ -436,21 +592,20 @@ export function LandingPage() {
                   <span className="rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] px-2.5 py-1 text-[12px] font-medium text-[var(--text-primary)]">
                     All links
                   </span>
+
                   <span className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-[12px] text-[var(--text-secondary)]">
                     Custom
                   </span>
+
                   <span className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-[12px] text-[var(--text-secondary)]">
                     Auto
                   </span>
+
                   <span className="ml-auto font-mono text-[12px] text-[var(--text-muted)]">
                     Newest · Code A–Z
                   </span>
                 </div>
               </Card>
-
-
-
-
             </div>
           </div>
         </section>
@@ -466,12 +621,15 @@ export function LandingPage() {
                 <p className="text-[12px] font-medium uppercase tracking-wider text-[var(--text-secondary)]">
                   FAQs
                 </p>
+
                 <h2 className="mt-2 text-[28px] font-semibold leading-[1.15] tracking-[-0.025em] sm:text-[34px]">
                   Common questions.
                 </h2>
+
                 <p className="mt-3 text-[14px] leading-relaxed text-[var(--text-secondary)]">
                   Quick answers on link limits, custom aliases, redirects, and account sessions.
                 </p>
+
                 <Button asChild variant="secondary" size="sm" className="mt-5">
                   <Link to="/faqs">View all FAQs</Link>
                 </Button>
@@ -480,39 +638,19 @@ export function LandingPage() {
               <Accordion type="single" defaultValue="account-required">
                 {CORE_FAQS.map((item) => (
                   <AccordionItem key={item.id} value={item.id}>
-                    <AccordionTrigger>{item.question}</AccordionTrigger>
-                    <AccordionContent>{item.answer}</AccordionContent>
+                    <AccordionTrigger>
+                      {item.question}
+                    </AccordionTrigger>
+
+                    <AccordionContent>
+                      {item.answer}
+                    </AccordionContent>
                   </AccordionItem>
                 ))}
               </Accordion>
             </div>
           </div>
         </section>
-
-        {/* Final CTA */}
-        {!isAuthenticated && (
-          <section className="border-t border-[var(--border)] py-16 sm:py-20">
-            <div className="mx-auto flex max-w-[1120px] flex-col items-start justify-between gap-6 px-4 sm:flex-row sm:items-center sm:px-6">
-              <div>
-                <h2 className="text-[26px] font-semibold leading-[1.15] tracking-[-0.025em] sm:text-[32px]">
-                  Ready to organize every link you share.
-                </h2>
-                <p className="mt-2 text-[15px] text-[var(--text-secondary)]">
-                  Create a free account to claim custom aliases and track clicks.
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2.5">
-                <Button asChild variant="secondary" size="lg">
-                  <Link to="/features">Compare features</Link>
-                </Button>
-                <Button asChild size="lg">
-                  <Link to="/sign-up">Create free account</Link>
-                </Button>
-              </div>
-            </div>
-          </section>
-        )}
       </main>
 
       <MarketingFooter />
