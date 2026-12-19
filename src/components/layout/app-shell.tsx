@@ -34,11 +34,8 @@ export function AppShell({ title, subtitle, primaryAction, children }: AppShellP
 
   const sidebarBody = (
     <div className="flex h-full flex-col">
-      <div className="flex h-14 items-center justify-between border-b border-[var(--border)] px-4">
+      <div className="flex h-14 items-center border-b border-[var(--border)] px-4">
         <Logo to="/app/dashboard" imgClassName="h-6" />
-        <span className="rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[var(--text-secondary)]">
-          App
-        </span>
       </div>
 
       <div className="px-4 pb-1 pt-4">
